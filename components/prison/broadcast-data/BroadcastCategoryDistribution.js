@@ -14,8 +14,7 @@ function formatDuration(totalSeconds) {
 
 function makeDisplayItems(payload) {
   const items = [...(payload?.items || [])];
-  if (payload?.adultSec > 0) items.push({ category: '성인 방송', totalSec: payload.adultSec, broadcastCount: 0 });
-  if (payload?.passwordSec > 0) items.push({ category: '비밀번호 방송', totalSec: payload.passwordSec, broadcastCount: 0 });
+  // Adult/password settings overlap the categories; they are not extra airtime.
   items.sort((a, b) => b.totalSec - a.totalSec);
   if (items.length <= 8) return items;
   return [
@@ -44,6 +43,11 @@ export default function BroadcastCategoryDistribution({ member, payload, loading
   const items = useMemo(() => makeDisplayItems(payload), [payload]);
   const total = items.reduce((sum, item) => sum + Number(item.totalSec || 0), 0);
   const gradient = useMemo(() => makeGradient(items), [items]);
+  const broadcastTotal = Number(payload?.totalSec || total);
+  const settings = [
+    { label: '성인 방송', totalSec: Number(payload?.adultSec || 0) },
+    { label: '비밀번호 방송', totalSec: Number(payload?.passwordSec || 0) },
+  ].filter((setting) => setting.totalSec > 0);
 
   return (
     <section className="rounded-[26px] border border-white/[0.07] bg-[#07111f] p-4 shadow-[0_22px_60px_rgba(0,0,0,0.22)] sm:p-6">
@@ -99,8 +103,25 @@ export default function BroadcastCategoryDistribution({ member, payload, loading
         </div>
       )}
 
+      {!loading && items.length > 0 && settings.length > 0 ? (
+        <div className="mt-5 rounded-2xl bg-white/[0.025] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.035)]">
+          <h3 className="text-sm font-black text-white/70">방송 설정 정보</h3>
+          <p className="mt-1.5 text-xs leading-relaxed text-white/40">카테고리 방송시간과 중복되는 정보로, 원형 차트에는 합산하지 않습니다.</p>
+          <dl className="mt-3 grid gap-2.5 sm:grid-cols-2">
+            {settings.map((setting) => (
+              <div key={setting.label} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white/[0.035] px-3.5 py-3">
+                <dt className="text-xs font-bold text-white/55">{setting.label}</dt>
+                <dd className="text-right text-sm font-black text-white/80">
+                  {formatDuration(setting.totalSec)}
+                  {broadcastTotal > 0 ? <span className="ml-2 text-[11px] font-bold text-white/40">전체의 {((setting.totalSec / broadcastTotal) * 100).toFixed(1)}%</span> : null}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ) : null}
+
       {payload?.stale ? <p className="mt-4 text-right text-[11px] font-bold text-amber-200/45">이전 캐시를 표시하고 있습니다.</p> : null}
     </section>
   );
 }
-
