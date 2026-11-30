@@ -33,11 +33,36 @@ function replayMinutes(replays) {
   return Math.floor((replays || []).reduce((sum, replay) => sum + Number(replay.durationSeconds || 0), 0) / 60);
 }
 
-function Metric({ label, value, suffix, tone, displayValue, pending = false }) {
+function dailyMinutes(cell) {
+  return Number(cell.data?.broadcastMinutes || 0) || replayMinutes(cell.replays);
+}
+
+function monthlyHighs(cells) {
+  const highs = { donations: 0, peakViewers: 0, broadcastMinutes: 0 };
+  cells.filter(Boolean).forEach((cell) => {
+    const values = { donations: Number(cell.data?.donations), peakViewers: Number(cell.data?.peakViewers), broadcastMinutes: dailyMinutes(cell) };
+    Object.entries(values).forEach(([key, value]) => {
+      if (Number.isFinite(value) && value > highs[key]) highs[key] = value;
+    });
+  });
+  return highs;
+}
+
+const BEST_TONES = {
+  donations: 'bg-cyan-300/[0.13] shadow-[inset_0_0_0_1px_rgba(103,232,249,0.23),0_0_18px_rgba(34,211,238,0.07)]',
+  peakViewers: 'bg-violet-300/[0.13] shadow-[inset_0_0_0_1px_rgba(196,181,253,0.25),0_0_18px_rgba(167,139,250,0.07)]',
+  broadcastMinutes: 'bg-amber-300/[0.13] shadow-[inset_0_0_0_1px_rgba(252,211,77,0.24),0_0_18px_rgba(251,191,36,0.07)]',
+};
+
+function Metric({ label, value, suffix, tone, displayValue, pending = false, best = false, metricKey }) {
+  const highlighted = best && !pending;
   return (
-    <div className="sou-data-metric rounded-xl bg-black/20 px-2.5 py-2">
-      <div className="text-[9px] font-black tracking-[0.06em] text-white/35 sm:text-[10px]">{label}</div>
-      <div className={`mt-1 truncate text-xs font-black sm:text-sm ${pending ? 'animate-pulse text-white/45' : tone}`}>
+    <div data-monthly-best={highlighted ? label : undefined} title={highlighted ? `${label} 월간 최고 기록` : undefined} className={`sou-data-metric rounded-xl px-2.5 py-2 ${highlighted ? BEST_TONES[metricKey] : 'bg-black/20'}`}>
+      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[9px] font-black tracking-[0.06em] sm:text-[10px]">
+        <span className={highlighted ? tone : 'text-white/35'}>{label}</span>
+        {highlighted ? <span className={`rounded-md bg-black/15 px-1.5 py-0.5 text-[8px] leading-tight tracking-normal ${tone}`}>월간 최고</span> : null}
+      </div>
+      <div className={`mt-1 truncate font-black ${highlighted ? 'text-sm sm:text-base' : 'text-xs sm:text-sm'} ${pending ? 'animate-pulse text-white/45' : tone}`}>
         {pending ? '확인 중' : (displayValue || `${numberFormat.format(value || 0)}${suffix}`)}
       </div>
     </div>
@@ -47,6 +72,9 @@ function Metric({ label, value, suffix, tone, displayValue, pending = false }) {
 export default function BroadcastDataCalendar({ monthKey, member, verifying, replayPayload, replayLoading }) {
   if (!member) return null;
   const cells = calendarCells(monthKey, member.days, replayPayload?.items);
+  const highs = monthlyHighs(cells);
+  const settled = !verifying && !replayLoading && member.monthlyReady !== false;
+  const isBest = (key, value) => settled && highs[key] > 0 && Number(value) === highs[key];
 
   return (
     <section className="rounded-[26px] border border-white/[0.07] bg-[#07111f] p-3 shadow-[0_22px_60px_rgba(0,0,0,0.22)] sm:p-6">
@@ -67,7 +95,8 @@ export default function BroadcastDataCalendar({ monthKey, member, verifying, rep
         </div>
       </div>
 
-      <div className="mt-5 overflow-x-auto pb-2">
+      <p className="mt-4 text-[11px] font-bold leading-relaxed text-white/40">월간 최고는 선택한 멤버의 이 달 기록 기준이며, 공동 최고는 모두 표시합니다.</p>
+      <div className="mt-3 overflow-x-auto pb-2">
         <div className="grid min-w-[850px] grid-cols-7 gap-2 text-center">
           {WEEKDAYS.map((weekday, index) => (
             <div key={weekday} className={`py-2 text-xs font-black ${index === 0 ? 'text-rose-300' : index === 6 ? 'text-sky-300' : 'text-white/40'}`}>{weekday}</div>
@@ -76,19 +105,19 @@ export default function BroadcastDataCalendar({ monthKey, member, verifying, rep
             if (!cell) return <div key={`blank-${index}`} className="min-h-[176px] rounded-2xl bg-white/[0.012]" />;
             const data = cell.data;
             const replays = cell.replays || [];
-            const dailyBroadcastMinutes = Number(data?.broadcastMinutes || 0) || replayMinutes(replays);
+            const dailyBroadcastMinutes = dailyMinutes(cell);
             const active = Boolean(data && (data.donations || data.peakViewers || dailyBroadcastMinutes)) || replays.length > 0;
             return (
-              <article key={cell.day} className={`sou-data-day relative min-h-[176px] rounded-2xl border p-2 text-left sm:p-3 ${active ? 'border-white/[0.09] bg-white/[0.045]' : 'border-white/[0.035] bg-black/10'}`}>
+              <article key={cell.day} data-day={cell.day} className={`sou-data-day relative min-h-[176px] rounded-2xl border p-2 text-left sm:p-3 ${active ? 'border-white/[0.09] bg-white/[0.045]' : 'border-white/[0.035] bg-black/10'}`}>
                 <div className="flex min-w-0 items-center gap-1.5">
                   <span className="shrink-0 text-sm font-black text-white/80">{cell.day}일</span>
                   <ReplayDayPopover replays={replays} />
                 </div>
                 {active ? (
                   <div className="mt-3 grid gap-1.5">
-                    <Metric label="별풍선" value={data?.donations} suffix="개" tone="text-cyan-200" />
-                    <Metric label="최고 시청자" value={data?.peakViewers} suffix="명" tone="text-violet-200" pending={verifying && !data?.peakViewers} />
-                    <Metric label="방송시간" displayValue={formatBroadcastTime(dailyBroadcastMinutes)} tone="text-amber-100" />
+                    <Metric label="별풍선" metricKey="donations" value={data?.donations} suffix="개" tone="text-cyan-200" best={isBest('donations', data?.donations)} />
+                    <Metric label="최고 시청자" metricKey="peakViewers" value={data?.peakViewers} suffix="명" tone="text-violet-200" pending={verifying && !data?.peakViewers} best={isBest('peakViewers', data?.peakViewers)} />
+                    <Metric label="방송시간" metricKey="broadcastMinutes" displayValue={formatBroadcastTime(dailyBroadcastMinutes)} tone="text-amber-100" best={isBest('broadcastMinutes', dailyBroadcastMinutes)} />
                   </div>
                 ) : <div className="mt-14 text-center text-[11px] font-bold text-white/20">기록 없음</div>}
               </article>
@@ -99,4 +128,3 @@ export default function BroadcastDataCalendar({ monthKey, member, verifying, rep
     </section>
   );
 }
-
