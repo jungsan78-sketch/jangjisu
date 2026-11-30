@@ -3,6 +3,7 @@ import { isActivePrisonMember } from '../../lib/activePrisonMembers';
 import { applyPrisonBroadcastDataOverrides } from '../../data/prisonBroadcastDataOverrides';
 import { readBroadcastDataCache, writeBroadcastDataCache } from '../../lib/prisonBroadcastDataCache';
 import {
+  BROADCAST_TIME_VERSION,
   fetchPoonggoDay,
   fetchPoonggoMonth,
   formatDateKey,
@@ -34,6 +35,7 @@ function cacheKey(monthInfo) {
 
 function isFresh(record, monthInfo, now = new Date()) {
   if (!record?.payload || !record?.cachedAt) return false;
+  if (record.payload.broadcastTimeVersion !== BROADCAST_TIME_VERSION) return false;
   if (monthInfo.kind === 'current') return now.getTime() - Number(record.cachedAt) < CURRENT_CACHE_MS;
   const kst = new Date(now.getTime() + 9 * 60 * 60 * 1000);
   if (kst.getUTCDate() <= 2) return now.getTime() - Number(record.cachedAt) < 60 * 60 * 1000;
@@ -78,10 +80,14 @@ async function collectPoonggoMonth(monthInfo, previousPayload) {
 
   const refreshedAt = Date.now();
   const monthlyAtByMember = { ...previousPayload?.monthlyAtByMember };
+  const monthlyTimeVersionByMember = { ...previousPayload?.monthlyTimeVersionByMember };
   const members = BROADCAST_DATA_MEMBERS.map((member, memberIndex) => {
     const previous = previousMember(previousPayload, member.id);
     const summary = summaries[memberIndex];
-    if (summary) monthlyAtByMember[member.id] = refreshedAt;
+    if (summary) {
+      monthlyAtByMember[member.id] = refreshedAt;
+      monthlyTimeVersionByMember[member.id] = BROADCAST_TIME_VERSION;
+    }
     const previousDays = new Map((previous?.days || []).map((day) => [day.dateKey, day]));
     return {
       ...member,
@@ -103,6 +109,8 @@ async function collectPoonggoMonth(monthInfo, previousPayload) {
     verifiedAtByMember: previousPayload?.verifiedAtByMember || {},
     verificationVersionByMember: previousPayload?.verificationVersionByMember || {},
     monthlyAtByMember,
+    broadcastTimeVersion: BROADCAST_TIME_VERSION,
+    monthlyTimeVersionByMember,
   };
 }
 
@@ -143,7 +151,8 @@ function publicPayload(payload) {
       id: member.id,
       nickname: member.nickname,
       image: member.image,
-      monthlyReady: Boolean(payload.monthlyAtByMember?.[member.id]),
+      monthlyReady: Boolean(payload.monthlyAtByMember?.[member.id])
+        && payload.monthlyTimeVersionByMember?.[member.id] === BROADCAST_TIME_VERSION,
       cumulativeReady: Boolean(payload.monthlyAtByMember?.[member.id]),
       monthlyDonations: Number(member.monthlyDonations || 0),
       monthlyPeakViewers: Number(member.monthlyPeakViewers || 0),
@@ -201,6 +210,7 @@ function verificationFresh(payload, id, monthInfo) {
 }
 
 function monthlyFresh(payload, id, monthInfo) {
+  if (payload?.monthlyTimeVersionByMember?.[id] !== BROADCAST_TIME_VERSION) return false;
   const cumulativeAt = Number(payload?.monthlyAtByMember?.[id] || 0);
   if (!cumulativeAt) return false;
   if (monthInfo.kind === 'previous' && !isPreviousMonthFinalizationWindow(monthInfo)) return true;
@@ -276,6 +286,9 @@ async function verifyMemberMonthUncoalesced(monthState, monthInfo, id, force = f
     monthlyAtByMember: monthlyResult
       ? { ...payload.monthlyAtByMember, [id]: Date.now() }
       : { ...payload.monthlyAtByMember },
+    monthlyTimeVersionByMember: monthlyResult
+      ? { ...payload.monthlyTimeVersionByMember, [id]: BROADCAST_TIME_VERSION }
+      : { ...payload.monthlyTimeVersionByMember },
   };
   const record = { cachedAt: monthState.record.cachedAt, verifiedAt: Date.now(), payload: nextPayload };
   const storage = await writeBroadcastDataCache(monthState.cache, monthState.key, record, getReplayMonthStorageTtl(monthInfo));
