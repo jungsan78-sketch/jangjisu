@@ -16,7 +16,7 @@ export const PRISON_MEMBERS = [
   { nickname: '하빵', image: 'https://stimg.sooplive.com/LOGO/ha/habbang2/habbang2.jpg', station: 'https://www.sooplive.com/station/habbang2', youtube: 'https://www.youtube.com/@%ED%95%98%EB%B9%B5-s4k', cafe: 'https://cafe.naver.com/lovehabbang', tags: [] },
   { nickname: '히루룽', image: 'https://stimg.sooplive.com/LOGO/he/hey092130/hey092130.jpg', station: 'https://www.sooplive.com/station/hey092130', cafe: 'https://cafe.naver.com/hiruroong', tags: [] },
   { nickname: '고춘자', image: 'https://stimg.sooplive.com/LOGO/li/lilgochun/lilgochun.jpg', station: 'https://www.sooplive.com/station/lilgochun', cafe: 'https://cafe.naver.com/gochunja', tags: [] },
-  { nickname: '비비안', image: 'https://stimg.sooplive.com/LOGO/8b/8bibian8/8bibian8.jpg', station: 'https://www.sooplive.com/station/8bibian8', tags: [] },
+  { nickname: '비비안', image: 'https://stimg.sooplive.com/LOGO/8b/8bibian8/8bibian8.jpg', station: 'https://www.sooplive.com/station/8bibian8', youtube: 'https://www.youtube.com/@8bibian8', tags: [] },
   { nickname: '김메이', image: 'https://stimg.sooplive.com/LOGO/am/amanemay/amanemay.jpg', station: 'https://www.sooplive.com/station/amanemay', youtube: 'https://www.youtube.com/@amanemay3000', cafe: 'https://cafe.naver.com/amanemay3000', tags: [] },
   { nickname: '이치유', image: 'https://stimg.sooplive.com/LOGO/ho/honoe1330/honoe1330.jpg', station: 'https://www.sooplive.com/station/honoe1330', youtube: 'https://www.youtube.com/@leechiyu_12', tags: [] },
 ];
