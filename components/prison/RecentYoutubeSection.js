@@ -43,7 +43,7 @@ export default function RecentYoutubeSection() {
     let mounted = true;
     const load = async () => {
       try {
-        const res = await fetch('/api/prison-youtube-cached?view=latest&members=20261002');
+        const res = await fetch('/api/prison-youtube-cached?view=latest&members=20261203');
         const json = filterPrisonYoutubePayload(await res.json());
         if (mounted) {
           const nextData = { videos: json.videos || [], shorts: json.shorts || [], memberRecent: json.memberRecent || { videos: {}, shorts: {} }, loaded: true, missingKey: Boolean(json.missingKey) };

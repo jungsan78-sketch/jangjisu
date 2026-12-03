@@ -65,6 +65,7 @@ test('Chunbbang links and fixed channel are registered once while all existing c
   const member = memberContext.members.find(item => item.nickname === '춘빵이');
   assert.equal(member.youtube, channelUrl);
   assert.equal(member.cafe, 'https://cafe.naver.com/chunbbang2');
+  assert(read('components/prison/RecentYoutubeSection.js').includes('/api/prison-youtube-cached?view=latest&members=20261203'));
   for (const name of ['후룽카카', '포포', '구월이', '유오늘', '하빵', '김메이', '이치유', '비비안']) assert(api.PRISON_YOUTUBE_CHANNELS.some(item => item.nickname === name));
 });
 
