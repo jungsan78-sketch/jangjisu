@@ -19,6 +19,7 @@ export const PRISON_MEMBERS = [
   { nickname: '비비안', image: 'https://stimg.sooplive.com/LOGO/8b/8bibian8/8bibian8.jpg', station: 'https://www.sooplive.com/station/8bibian8', youtube: 'https://www.youtube.com/@8bibian8', tags: [] },
   { nickname: '김메이', image: 'https://stimg.sooplive.com/LOGO/am/amanemay/amanemay.jpg', station: 'https://www.sooplive.com/station/amanemay', youtube: 'https://www.youtube.com/@amanemay3000', cafe: 'https://cafe.naver.com/amanemay3000', tags: [] },
   { nickname: '이치유', image: 'https://stimg.sooplive.com/LOGO/ho/honoe1330/honoe1330.jpg', station: 'https://www.sooplive.com/station/honoe1330', youtube: 'https://www.youtube.com/@leechiyu_12', tags: [] },
+  { nickname: '춘빵이', image: 'https://stimg.sooplive.com/LOGO/s9/s970824/s970824.jpg', station: 'https://www.sooplive.com/station/s970824', tags: [] },
 ];
 
 export const ALL_PRISON_MEMBERS = [WARDEN, ...PRISON_MEMBERS];

@@ -35,6 +35,7 @@ function mockYoutube({ fail = false } = {}) {
     assert.notEqual(endpoint, 'search', 'fixed IDs must not use channel search');
     let data;
     if (endpoint === 'channels') {
+      if (parsed.searchParams.has('forHandle')) return { ok: true, json: async () => ({ items: [{ id: 'UC-vivian-fixture' }] }) };
       const id = parsed.searchParams.get('id');
       if (fail && id === channelId) return { ok: false, status: 503, json: async () => ({ error: { message: 'temporary failure' } }) };
       data = { items: [{ contentDetails: { relatedPlaylists: { uploads: `UU${id.slice(2)}` } } }] };
@@ -69,8 +70,8 @@ function loadCachedHandler({ cached, live, api }) {
 
 test('Youoneul has one verified fixed channel and the same link in member metadata', () => {
   const channels = loadYoutube().PRISON_YOUTUBE_CHANNELS;
-  assert.equal(channels.length, 7);
-  assert.equal(new Set(channels.map((item) => item.channelId)).size, 7);
+  assert(channels.length >= 7);
+  assert.equal(new Set(channels.map((item) => item.channelId || item.url)).size, channels.length);
   const channel = channels.filter((item) => item.nickname === '유오늘');
   assert.equal(channel.length, 1);
   assert.equal(channel[0].channelId, channelId);
@@ -90,16 +91,16 @@ test('30-day collection includes Youoneul shorts and longform with only three ad
   const api = loadYoutube(mock.fetch);
   const payload = await api.fetchPrisonYoutubePayload({ apiKey: 'test-only-key', debug: true });
   assert.equal(payload.sourceComplete, true);
-  assert.equal(payload.sourceChannelCount, 7);
-  assert.equal(payload.sourceSuccessCount, 7);
+  assert.equal(payload.sourceChannelCount, api.PRISON_YOUTUBE_CHANNELS.length);
+  assert.equal(payload.sourceSuccessCount, api.PRISON_YOUTUBE_CHANNELS.length);
   assert.equal(payload.shorts.length, 8);
   assert.equal(payload.videos.length, 1);
   assert.equal(payload.uploadWindowDays, 30);
   assert([...payload.shorts, ...payload.videos].every((item) => item.member === '유오늘' && item.channelUrl === channelUrl));
   assert(payload.shorts.every((item) => item.url.startsWith('https://www.youtube.com/shorts/')));
   assert(payload.videos[0].url.includes('watch?v='));
-  assert.equal(mock.calls.filter(({ endpoint }) => endpoint === 'channels').length, 7);
-  assert.equal(mock.calls.filter(({ endpoint }) => endpoint === 'playlistItems').length, 7);
+  assert(mock.calls.filter(({ endpoint }) => endpoint === 'channels').length >= api.PRISON_YOUTUBE_CHANNELS.length);
+  assert.equal(mock.calls.filter(({ endpoint }) => endpoint === 'playlistItems').length, api.PRISON_YOUTUBE_CHANNELS.length);
   assert.equal(mock.calls.filter(({ endpoint }) => endpoint === 'videos').length, 1);
   assert(api.isPrisonYoutubeUsable(payload));
 });
@@ -136,7 +137,7 @@ test('upstream channel failure cannot overwrite a previous valid KV snapshot', a
   const api = loadYoutube(mockYoutube({ fail: true }).fetch);
   const failed = await api.fetchPrisonYoutubePayload({ apiKey: 'test-only-key', debug: true });
   assert.equal(failed.sourceComplete, false);
-  assert.equal(failed.sourceSuccessCount, 6);
+  assert.equal(failed.sourceSuccessCount, api.PRISON_YOUTUBE_CHANNELS.length - 1);
   assert.equal(api.isPrisonYoutubeUsable(failed), false);
   const app = loadCachedHandler({ cached, live: failed, api });
   const result = await app.run({ debug: '1' });

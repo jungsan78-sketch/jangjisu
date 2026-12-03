@@ -51,6 +51,7 @@ function stripCacheMarkers(payload) {
   });
   return {
     posts,
+    collectedMemberIds: getKnownStationIds(),
     fetchedAt: payload?.fetchedAt || new Date().toISOString(),
     source: payload?.source || 'soop_station_posts',
   };
@@ -192,6 +193,7 @@ function attachRuntimeMarker(payload) {
 }
 
 function isCachedPayloadFresh(payload) {
+  if ((payload?.collectedMemberIds || []).join('|') !== getKnownStationIds().join('|')) return false;
   const fetchedAt = new Date(payload?.fetchedAt || '').getTime();
   return Boolean(payload?.posts && Number.isFinite(fetchedAt) && Date.now() - fetchedAt < CACHE_FRESH_MS);
 }

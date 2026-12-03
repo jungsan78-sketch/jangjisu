@@ -36,6 +36,8 @@ function cacheKey(monthInfo) {
 function isFresh(record, monthInfo, now = new Date()) {
   if (!record?.payload || !record?.cachedAt) return false;
   if (record.payload.broadcastTimeVersion !== BROADCAST_TIME_VERSION) return false;
+  // New members must be collected even in a fresh or finalized previous-month cache.
+  if (!BROADCAST_DATA_MEMBERS.every((member) => record.payload.members?.some((item) => item.id === member.id))) return false;
   if (monthInfo.kind === 'current') return now.getTime() - Number(record.cachedAt) < CURRENT_CACHE_MS;
   const kst = new Date(now.getTime() + 9 * 60 * 60 * 1000);
   if (kst.getUTCDate() <= 2) return now.getTime() - Number(record.cachedAt) < 60 * 60 * 1000;
