@@ -24,7 +24,8 @@ test('Chunbbang is registered exactly once with the verified station and direct 
   assert.equal(own[0].nickname, '춘빵이');
   assert.equal(own[0].image, 'https://stimg.sooplive.com/LOGO/s9/s970824/s970824.jpg');
   assert.equal(own[0].station, 'https://www.sooplive.com/station/s970824');
-  assert.equal(own[0].youtube, undefined);
+  assert.equal(own[0].youtube, 'https://www.youtube.com/@chunbbang2');
+  assert.equal(own[0].cafe, 'https://cafe.naver.com/chunbbang2');
   assert(!all.some(m => ['린링', '냥냥두둥'].includes(m.nickname)));
   assert(all.find(m => m.nickname === '비비안').youtube.endsWith('@8bibian8'));
 });
