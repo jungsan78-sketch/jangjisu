@@ -3,8 +3,18 @@ import { formatRelativeTime } from './prisonShared';
 import { MemberBadges } from './MemberBadges';
 import { startVisibleInterval } from '../../lib/visibleInterval';
 import { filterPrisonHallPayload } from '../../lib/activePrisonMembers';
+import { ALL_PRISON_MEMBERS } from '../../data/prisonMembers';
 
 const SHORTS_HALL_REFRESH_INTERVAL_MS = 6 * 60 * 60 * 1000;
+const MEMBER_IMAGE_BY_NAME = new Map(ALL_PRISON_MEMBERS.map((member) => [member.nickname, member.image]));
+
+function HallMemberAvatar({ nickname }) {
+  const image = MEMBER_IMAGE_BY_NAME.get(nickname);
+  const [failedImage, setFailedImage] = useState('');
+  if (!image || failedImage === image) return null;
+
+  return <img src={image} alt={`${nickname} 프로필`} width={32} height={32} loading="lazy" decoding="async" onError={() => setFailedImage(image)} className="h-7 w-7 shrink-0 rounded-full bg-slate-800/70 object-cover shadow-[0_3px_12px_rgba(0,0,0,0.30)] sm:h-8 sm:w-8" />;
+}
 
 function stripHashtags(title = '') {
   return String(title)
@@ -50,7 +60,7 @@ function HallSpot({ medal, award, video, highlight = false, tone = 'gold' }) {
   const toneClasses = getToneClasses(tone, highlight);
   const timeText = formatRelativeTime(video?.publishedAt) || video?.publishedAtText || '';
   const displayTitle = stripHashtags(video?.title) || video?.title || '쇼츠 데이터 준비중';
-  const memberName = video?.member || '-';
+  const memberName = highlight ? '장지수' : video?.member || '-';
 
   return (
     <a
@@ -66,18 +76,10 @@ function HallSpot({ medal, award, video, highlight = false, tone = 'gold' }) {
           {award}
         </div>
         <div className={`flex items-center justify-center gap-2.5 text-[16px] font-black tracking-[0.08em] sm:text-[18px] ${toneClasses.label}`}>
-          {highlight ? (
-            <>
-              <span>장지수</span>
-              <MemberBadges nickname="장지수" />
-            </>
-          ) : (
-            <>
-              <span className="text-[24px] leading-none sm:text-[27px]">{medal}</span>
-              <span>{memberName}</span>
-              <MemberBadges nickname={memberName} />
-            </>
-          )}
+          {!highlight ? <span className="text-[24px] leading-none sm:text-[27px]">{medal}</span> : null}
+          <HallMemberAvatar nickname={memberName} />
+          <span>{memberName}</span>
+          <MemberBadges nickname={memberName} />
         </div>
         <div className="mt-2 text-[27px] font-black tracking-[-0.07em] text-white drop-shadow-[0_0_24px_rgba(255,255,255,0.16)] sm:text-[34px]">
           {video?.viewsText ? `조회수 ${video.viewsText}` : '조회수 집계중'}
