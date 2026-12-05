@@ -5,6 +5,8 @@ const vm = require('node:vm');
 const { test } = require('node:test');
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
+const rosterContext = vm.createContext({});
+vm.runInContext(read('lib/prisonScheduleRoster.js').replace(/export /g, '') + '\nglobalThis.api = { EXCLUDED_SCHEDULE_MEMBERS, filterScheduleRoster };', rosterContext);
 const helpers = vm.createContext({});
 vm.runInContext(read('lib/scheduleSheet.js').replace(/export /g, '')
   + '\n globalThis.api = { csvToRows, normalizeScheduleText };', helpers);
@@ -118,6 +120,9 @@ test('upstream HTTP, network, and invalid-data failures propagate to the existin
 function loadHandler(record, fetchVivian = async () => ({ ok: true, member: '비비안', items: [{ title: '점호', empty: false }] })) {
   const calls = { writes: [], vivian: 0 };
   const ctx = vm.createContext({
+    ...rosterContext.api,
+    HIRUROONG_SCHEDULE_URL: 'https://bobobo-1yh.pages.dev/p/hiruroong/schedule/?pc=1',
+    buildFreshHiruroongScheduleResponse: async () => ({ ok: false, member: '히루룽', items: [] }),
     PRISON_SCHEDULE_MONTH_GIDS: gidsContext.gids, VIVIAN_SHEET_ID: 'test-sheet',
     PRISON_MANUAL_SCHEDULES: { vivian: { member: '비비안', items: [] } },
     getAllowedScheduleMonth: () => monthInfo,
@@ -136,14 +141,14 @@ function loadHandler(record, fetchVivian = async () => ({ ok: true, member: '비
 }
 
 test('old fresh manual cache is upgraded once, preserving other member data', async () => {
-  const saved = { ok: true, member: '구월이', items: [{ title: '기존 일정', empty: false }] };
+  const saved = { ok: true, member: '유오늘', items: [{ title: '기존 일정', empty: false }] };
   const app = loadHandler({ cachedAt: Date.now(), payload: {
     schedules: [saved], sourceStatus: [{ member: '비비안', manual: true }],
   } });
   const payload = await app.run();
   assert.equal(app.calls.vivian, 1);
   assert.equal(app.calls.writes.length, 1);
-  assert.equal(payload.schedules.find((s) => s.member === '구월이'), saved);
+  assert.equal(payload.schedules.find((s) => s.member === '유오늘'), saved);
   assert.equal(payload.schedules.filter((s) => s.member === '비비안').length, 1);
   assert(payload.sourceStatus.some((s) => s.member === '비비안' && !s.manual && s.ok));
   assert.equal(app.calls.writes[0][1], 'prison:schedules:2026-11:v4');
@@ -151,7 +156,7 @@ test('old fresh manual cache is upgraded once, preserving other member data', as
 
 test('already migrated fresh cache makes no upstream calls or writes', async () => {
   const app = loadHandler({ cachedAt: Date.now(), payload: {
-    schedules: [], sourceStatus: [{ member: '비비안', ok: true }],
+    schedules: [], sourceStatus: [{ member: '비비안', ok: true }, { member: '히루룽', ok: false }],
   } });
   assert.equal((await app.run()).cache, 'hit');
   assert.equal(app.calls.vivian, 0);

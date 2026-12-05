@@ -4,6 +4,7 @@ import { SCHEDULE_MEMBERS } from '../../data/prisonMembers';
 import WeeklyAllScheduleView from './WeeklyAllScheduleView';
 import { startVisibleInterval } from '../../lib/visibleInterval';
 import { splitScheduleTitle } from '../../lib/prisonScheduleCalendar';
+import { EXCLUDED_SCHEDULE_MEMBERS } from '../../lib/prisonScheduleRoster';
 
 const SCHEDULE_REFRESH_INTERVAL_MS = 60 * 60 * 1000;
 const SCHEDULE_SEGMENT_TONES = [
@@ -125,7 +126,7 @@ export default function CalendarPreview() {
 
     async function load() {
       try {
-        const response = await fetch('/api/prison-schedule?v=4');
+        const response = await fetch('/api/prison-schedule?v=5');
         if (!response.ok) throw new Error(`schedule ${response.status}`);
         const payload = await response.json();
         if (!payload.ok || !Array.isArray(payload.schedules)) throw new Error('schedule unavailable');
@@ -205,7 +206,7 @@ export default function CalendarPreview() {
   const visibleSchedules = selectedMember === '전체보기' ? schedules : schedules.filter((item) => item.member === selectedMember);
   const linkedMemberOrder = useMemo(() => new Map(PRISON_SCHEDULE_SOURCES.map((source, index) => [source.member, index])), []);
   const scheduleMemberButtons = useMemo(() => {
-    return [...SCHEDULE_MEMBERS].sort((a, b) => {
+    return SCHEDULE_MEMBERS.filter((member) => !EXCLUDED_SCHEDULE_MEMBERS.has(member.nickname)).sort((a, b) => {
       if (a.nickname === '장지수') return -1;
       if (b.nickname === '장지수') return 1;
 
@@ -251,7 +252,7 @@ export default function CalendarPreview() {
           <div className="text-[22px] font-black tracking-tight text-white drop-shadow-[0_2px_14px_rgba(0,0,0,0.45)] sm:text-[34px]">{parsedMonth.month}월 일정표</div>
           <div className="flex flex-wrap items-center gap-2 sm:justify-end">
             <span className="rounded-full bg-white/[0.055] px-3 py-1.5 text-[11px] font-black text-white/55 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">1시간마다 갱신</span>
-            {selectedMember !== '전체보기' && selectedSource?.sourceUrl ? <a href={selectedSource.sourceUrl} target="_blank" rel="noreferrer" className="rounded-full bg-sky-300/10 px-3 py-1.5 text-[11px] font-black text-sky-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition hover:bg-sky-300/16">시트보기</a> : null}
+            {selectedMember !== '전체보기' && selectedSource?.sourceUrl ? <a href={selectedSource.sourceUrl} target="_blank" rel="noreferrer" className="rounded-full bg-sky-300/10 px-3 py-1.5 text-[11px] font-black text-sky-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition hover:bg-sky-300/16">{selectedSource.key === 'hiruroong' ? '원본 일정' : '시트보기'}</a> : null}
             <div className="text-[10px] font-black tracking-[0.28em] text-white/35 sm:text-sm sm:tracking-[0.45em]">{parsedMonth.year}</div>
           </div>
         </div>
@@ -294,4 +295,3 @@ export default function CalendarPreview() {
     </section>
   );
 }
-

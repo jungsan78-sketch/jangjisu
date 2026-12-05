@@ -6,6 +6,8 @@ import { resolveSheetGid } from '../../lib/monthlySheetResolver';
 import { PRISON_SCHEDULE_MONTH_GIDS } from '../../data/prisonScheduleMonthGids';
 import { filterPrisonSchedulePayload } from '../../lib/activePrisonMembers';
 import { buildFreshVivianScheduleResponse, VIVIAN_SHEET_ID } from '../../lib/vivianScheduleSource';
+import { buildFreshHiruroongScheduleResponse, HIRUROONG_SCHEDULE_URL, selectHiruroongSnapshot } from '../../lib/hiruroongScheduleSource';
+import { EXCLUDED_SCHEDULE_MEMBERS, filterScheduleRoster } from '../../lib/prisonScheduleRoster';
 
 const DAY_LABELS = ['일', '월', '화', '수', '목', '금', '토'];
 const SNAPSHOT_VERSION = 'v4';
@@ -22,12 +24,9 @@ const SOURCES = [
     mode: 'sheetNameCandidates',
   },
   {
-    id: 'guweol',
-    key: '구월이',
-    sheetId: '1J0H1eHRB05ojAW3kqHrQBoMU68DjJV4SgRViwszyZBs',
-    gids: { '2026-07': '739202309', '2026-08': '1765161556', '2026-09': '1114482438' },
-    sourceUrl: 'https://docs.google.com/spreadsheets/d/1J0H1eHRB05ojAW3kqHrQBoMU68DjJV4SgRViwszyZBs/edit?gid=1114482438#gid=1114482438',
-    mode: 'fixedGid',
+    id: 'hiruroong',
+    key: '히루룽',
+    sourceUrl: HIRUROONG_SCHEDULE_URL,
   },
   {
     id: 'youoneul',
@@ -300,6 +299,7 @@ const fetchFixedGidSchedule = async (source, monthInfo, resolvedGid = '') => {
 };
 
 const fetchSourceSchedule = async (source, monthInfo) => {
+  if (source.id === 'hiruroong') return buildFreshHiruroongScheduleResponse(monthInfo);
   if (source.id === 'vivian') return buildFreshVivianScheduleResponse(monthInfo);
   if (source.id === 'jangjisu') {
     const result = await buildFreshJangjisuScheduleResponse(monthInfo);
@@ -332,7 +332,7 @@ const getSnapshotKey = (monthInfo) => `prison:schedules:${monthKey(monthInfo)}:$
 
 const REMOTE_MEMBER_NAMES = new Set(SOURCES.map((source) => source.key));
 
-const buildManualSchedules = (monthInfo) => Object.values(PRISON_MANUAL_SCHEDULES).filter((schedule) => !REMOTE_MEMBER_NAMES.has(schedule.member)).map((schedule) => ({
+const buildManualSchedules = (monthInfo) => Object.values(PRISON_MANUAL_SCHEDULES).filter((schedule) => !REMOTE_MEMBER_NAMES.has(schedule.member) && !EXCLUDED_SCHEDULE_MEMBERS.has(schedule.member)).map((schedule) => ({
   ok: true,
   member: schedule.member,
   monthLabel: monthInfo.monthLabel,
@@ -360,6 +360,7 @@ const buildSnapshotPayload = (monthInfo, schedules, sourceStatus) => ({
 });
 
 async function collectScheduleSnapshot(monthInfo, previousPayload) {
+  previousPayload = filterScheduleRoster(previousPayload);
   const results = await Promise.allSettled(SOURCES.map((source) => fetchSourceSchedule(source, monthInfo)));
   const previousByMember = new Map((previousPayload?.schedules || []).map((schedule) => [schedule.member, schedule]));
   const remoteSchedules = SOURCES.map((source, index) => {
@@ -409,12 +410,14 @@ async function refreshScheduleSnapshot(cache, key, monthInfo) {
 async function serveScheduleSnapshot(res, monthInfo) {
   const key = getSnapshotKey(monthInfo);
   const cache = await readSnapshotCache(key);
-  if (cache.record?.payload) cache.record = { ...cache.record, payload: filterPrisonSchedulePayload(cache.record.payload) };
+  if (cache.record?.payload) cache.record = { ...cache.record, payload: filterScheduleRoster(filterPrisonSchedulePayload(cache.record.payload)) };
   const cachedAt = Number(cache.record?.cachedAt || 0);
   // Upgrade the old manual Vivian entry without dropping any existing member snapshots.
   const needsVivianSheet = Boolean(PRISON_SCHEDULE_MONTH_GIDS.vivian?.[monthKey(monthInfo)])
     && !cache.record?.payload?.sourceStatus?.some((source) => source.member === '비비안' && !source.manual);
-  if (cache.record?.payload && !needsVivianSheet && cachedAt && Date.now() - cachedAt < SNAPSHOT_FRESH_MS) {
+  // Record an attempted source even when empty/unavailable, so fresh snapshots do not retry per visitor.
+  const needsHiruroongSource = !cache.record?.payload?.sourceStatus?.some((source) => source.member === '히루룽');
+  if (cache.record?.payload && !needsVivianSheet && !needsHiruroongSource && cachedAt && Date.now() - cachedAt < SNAPSHOT_FRESH_MS) {
     return res.status(200).json({ ...cache.record.payload, cache: 'hit', cacheStorage: cache.storage, cachedAt: new Date(cachedAt).toISOString() });
   }
 
@@ -444,6 +447,12 @@ export default async function handler(req, res) {
 
   const requestedKey = String(req.query.key || '').trim();
   if (!requestedKey) return serveScheduleSnapshot(res, selectedMonth);
+
+  // The public per-member route shares the same hourly snapshot instead of calling upstream per click.
+  if (requestedKey === 'hiruroong') return serveScheduleSnapshot({
+    status(code) { res.status(code); return this; },
+    json(payload) { return res.json(selectHiruroongSnapshot(payload)); },
+  }, selectedMonth);
 
   const activeSources = requestedKey ? SOURCES.filter((source) => source.id === requestedKey) : SOURCES;
   if (!activeSources.length) {

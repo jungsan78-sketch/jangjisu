@@ -6,12 +6,6 @@ export const PRISON_SCHEDULE_SOURCES = [
     sourceUrl: 'https://docs.google.com/spreadsheets/d/1b1-p5I4CGEdLwI7XxyyAMDtEjmR9lEzOtoL-vAwo5PM/edit',
   },
   {
-    key: 'guweol',
-    member: '구월이',
-    endpoint: '/api/prison-schedule?key=guweol&v=3',
-    sourceUrl: 'https://docs.google.com/spreadsheets/d/1J0H1eHRB05ojAW3kqHrQBoMU68DjJV4SgRViwszyZBs/edit?gid=1114482438#gid=1114482438',
-  },
-  {
     key: 'youoneul',
     member: '유오늘',
     endpoint: '/api/prison-schedule?key=youoneul&v=3',
@@ -31,4 +25,5 @@ export const PRISON_SCHEDULE_SOURCES = [
     sourceUrl: 'https://docs.google.com/spreadsheets/d/1wIZ3u6S_4asH9ov7Akm7vdkleWZrKqiH/edit?gid=528907309#gid=528907309',
   },
   { key: 'ximong', member: '시몽', endpoint: '/api/prison-manual-schedule?key=ximong&v=2', sourceUrl: '' },
+  { key: 'hiruroong', member: '히루룽', endpoint: '/api/prison-schedule?key=hiruroong&v=1', sourceUrl: 'https://bobobo-1yh.pages.dev/p/hiruroong/schedule/?pc=1' },
 ];

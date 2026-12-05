@@ -10,7 +10,7 @@ const PROFILE_MAP = new Map(SCHEDULE_MEMBERS.map((member) => [member.nickname, m
 const HIDDEN_CALENDAR_MEMBERS = new Set(['amanemay', 'ximong']);
 
 function monthUrl(monthInfo) {
-  return `/api/prison-schedule?year=${monthInfo.year}&month=${monthInfo.month}&v=4`;
+  return `/api/prison-schedule?year=${monthInfo.year}&month=${monthInfo.month}&v=5`;
 }
 
 export default function useScheduleCalendarData(selectedKey, selectedMonth) {
