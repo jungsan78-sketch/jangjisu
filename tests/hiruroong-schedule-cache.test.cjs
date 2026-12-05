@@ -11,7 +11,7 @@ function moduleApi(file, names, globals = {}) {
   return ctx.api;
 }
 const roster = moduleApi('lib/prisonScheduleRoster.js', ['EXCLUDED_SCHEDULE_MEMBERS', 'filterScheduleRoster']);
-const source = moduleApi('lib/hiruroongScheduleSource.js', ['HIRUROONG_SCHEDULE_URL', 'selectHiruroongSnapshot']);
+const source = moduleApi('lib/hiruroongScheduleSource.js', ['HIRUROONG_SCHEDULE_URL', 'HIRUROONG_SCHEDULE_VERSION', 'selectHiruroongSnapshot']);
 const info = { year: 2026, month: 12, monthLabel: '2026년 12월' };
 const item = title => ({ year: 2026, month: 12, dayNumber: 5, title, empty: !title });
 const hiru = title => ({ ok: true, member: '히루룽', monthLabel: info.monthLabel, sourceUrl: source.HIRUROONG_SCHEDULE_URL, items: [item(title)] });

@@ -6,7 +6,7 @@ import { resolveSheetGid } from '../../lib/monthlySheetResolver';
 import { PRISON_SCHEDULE_MONTH_GIDS } from '../../data/prisonScheduleMonthGids';
 import { filterPrisonSchedulePayload } from '../../lib/activePrisonMembers';
 import { buildFreshVivianScheduleResponse, VIVIAN_SHEET_ID } from '../../lib/vivianScheduleSource';
-import { buildFreshHiruroongScheduleResponse, HIRUROONG_SCHEDULE_URL, selectHiruroongSnapshot } from '../../lib/hiruroongScheduleSource';
+import { buildFreshHiruroongScheduleResponse, HIRUROONG_SCHEDULE_URL, HIRUROONG_SCHEDULE_VERSION, selectHiruroongSnapshot } from '../../lib/hiruroongScheduleSource';
 import { EXCLUDED_SCHEDULE_MEMBERS, filterScheduleRoster } from '../../lib/prisonScheduleRoster';
 
 const DAY_LABELS = ['일', '월', '화', '수', '목', '금', '토'];
@@ -383,6 +383,10 @@ async function collectScheduleSnapshot(monthInfo, previousPayload) {
         member: source.key,
         ok: results[index].status === 'fulfilled' && results[index].value.ok,
         stale: !(results[index].status === 'fulfilled' && results[index].value.ok) && previousByMember.has(source.key),
+        ...(source.id === 'hiruroong' ? {
+          sourceVersion: HIRUROONG_SCHEDULE_VERSION,
+          ...((results[index].status === 'rejected') ? { errorCode: /^HIRU_[A-Z0-9_]+$/.test(results[index].reason?.code || '') ? results[index].reason.code : 'HIRU_SOURCE_FAILED' } : {}),
+        } : {}),
       })),
       ...manualSchedules.map((schedule) => ({ member: schedule.member, ok: true, manual: true })),
     ]),
@@ -416,7 +420,7 @@ async function serveScheduleSnapshot(res, monthInfo) {
   const needsVivianSheet = Boolean(PRISON_SCHEDULE_MONTH_GIDS.vivian?.[monthKey(monthInfo)])
     && !cache.record?.payload?.sourceStatus?.some((source) => source.member === '비비안' && !source.manual);
   // Record an attempted source even when empty/unavailable, so fresh snapshots do not retry per visitor.
-  const needsHiruroongSource = !cache.record?.payload?.sourceStatus?.some((source) => source.member === '히루룽');
+  const needsHiruroongSource = !cache.record?.payload?.sourceStatus?.some((source) => source.member === '히루룽' && source.sourceVersion === HIRUROONG_SCHEDULE_VERSION);
   if (cache.record?.payload && !needsVivianSheet && !needsHiruroongSource && cachedAt && Date.now() - cachedAt < SNAPSHOT_FRESH_MS) {
     return res.status(200).json({ ...cache.record.payload, cache: 'hit', cacheStorage: cache.storage, cachedAt: new Date(cachedAt).toISOString() });
   }

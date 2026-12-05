@@ -106,6 +106,6 @@ test('unexpected origins, non-public credentials, upstream failures, and invalid
     assert.equal(mock.calls.length, 1);
   }
   await assert.rejects(load(network({ status: 503 }).fetch).buildFreshHiruroongScheduleResponse({ year: 2026, month: 12 }), /503/);
-  await assert.rejects(load(async () => { throw new Error('timeout'); }).buildFreshHiruroongScheduleResponse({ year: 2026, month: 12 }), /timeout/);
+  await assert.rejects(load(async () => { throw new Error('timeout'); }).buildFreshHiruroongScheduleResponse({ year: 2026, month: 12 }), error => error.code === 'HIRU_CONFIG_FETCH');
   await assert.rejects(load(network({ rows: { message: 'error' } }).fetch).buildFreshHiruroongScheduleResponse({ year: 2026, month: 12 }));
 });
