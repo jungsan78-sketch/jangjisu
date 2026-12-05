@@ -88,7 +88,7 @@ test('one refresh makes two bounded reads and requests only selected-month overl
   assert.equal(url.searchParams.get('limit'), '500');
   assert(!url.searchParams.get('select').includes('*'));
   for (const call of mock.calls) {
-    assert.equal(call.options.redirect, 'error');
+    assert.equal(call.options.redirect, 'manual');
     assert.equal(call.options.cache, 'no-store');
     assert(call.options.signal);
     assert(!call.url.includes(mock.dummy));
@@ -108,4 +108,11 @@ test('unexpected origins, non-public credentials, upstream failures, and invalid
   await assert.rejects(load(network({ status: 503 }).fetch).buildFreshHiruroongScheduleResponse({ year: 2026, month: 12 }), /503/);
   await assert.rejects(load(async () => { throw new Error('timeout'); }).buildFreshHiruroongScheduleResponse({ year: 2026, month: 12 }), error => error.code === 'HIRU_CONFIG_FETCH');
   await assert.rejects(load(network({ rows: { message: 'error' } }).fetch).buildFreshHiruroongScheduleResponse({ year: 2026, month: 12 }));
+  let calls = 0;
+  await assert.rejects(load(async (_url, options) => {
+    calls++;
+    assert.equal(options.redirect, 'manual');
+    return { ok: false, status: 302 };
+  }).buildFreshHiruroongScheduleResponse({ year: 2026, month: 12 }), error => error.code === 'HIRU_CONFIG_HTTP_302');
+  assert.equal(calls, 1, 'redirect destinations must never be followed');
 });

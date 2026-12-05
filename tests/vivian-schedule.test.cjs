@@ -122,7 +122,7 @@ function loadHandler(record, fetchVivian = async () => ({ ok: true, member: '비
   const ctx = vm.createContext({
     ...rosterContext.api,
     HIRUROONG_SCHEDULE_URL: 'https://bobobo-1yh.pages.dev/p/hiruroong/schedule/?pc=1',
-    HIRUROONG_SCHEDULE_VERSION: 'public-rest-v2',
+    HIRUROONG_SCHEDULE_VERSION: 'public-rest-v3',
     buildFreshHiruroongScheduleResponse: async () => ({ ok: false, member: '히루룽', items: [] }),
     PRISON_SCHEDULE_MONTH_GIDS: gidsContext.gids, VIVIAN_SHEET_ID: 'test-sheet',
     PRISON_MANUAL_SCHEDULES: { vivian: { member: '비비안', items: [] } },
@@ -157,7 +157,7 @@ test('old fresh manual cache is upgraded once, preserving other member data', as
 
 test('already migrated fresh cache makes no upstream calls or writes', async () => {
   const app = loadHandler({ cachedAt: Date.now(), payload: {
-    schedules: [], sourceStatus: [{ member: '비비안', ok: true }, { member: '히루룽', ok: false, sourceVersion: 'public-rest-v2' }],
+    schedules: [], sourceStatus: [{ member: '비비안', ok: true }, { member: '히루룽', ok: false, sourceVersion: 'public-rest-v3' }],
   } });
   assert.equal((await app.run()).cache, 'hit');
   assert.equal(app.calls.vivian, 0);
