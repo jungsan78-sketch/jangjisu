@@ -1,0 +1,29 @@
+.chart {scroll-margin-top:90px;padding:24px 0 8px}
+.chart h2 {font-size:clamp(22px,2vw,32px);font-weight:900;letter-spacing:-.04em}
+.chart h2 span {color:#70ecf8;font-size:14px;margin-left:10px;letter-spacing:0}
+.roster {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;position:relative}
+.roster::before,.roster::after {content:"";position:absolute;bottom:100%;height:1px;
+  left:7%;right:7%;margin-bottom:14px;background:linear-gradient(90deg,transparent,#58b8de88,transparent)}
+.roster::after {left:50%;width:1px;height:22px;background:#58b8de88}
+.chief,.person {background:linear-gradient(150deg,#1b2a40,#0c1524);box-shadow:inset 0 1px #8abbff17;
+  border-radius:20px;text-align:center;overflow:hidden;padding-bottom:12px}
+.chief {width:min(260px,100%);margin:0 auto 36px;background:radial-gradient(ellipse at top,#534633,#141b27 85%)}
+.main {display:flex;position:relative;flex-direction:column;align-items:center;gap:4px;padding:18px 0 10px;isolation:isolate}
+.avatar {width:70px;height:70px;object-fit:cover;border-radius:50%;margin-bottom:4px}
+.chief .avatar {width:84px;height:84px}
+.chart strong {font-size:17px;font-weight:850}
+.chart em {font-size:12px;color:#ffda82;font-style:normal;margin-right:6px}
+.chart small {color:#91a3bb;font-weight:750;font-size:12px}
+.chart [data-live=true] small {color:#7aefff}
+.chart [data-live=true] .avatar {box-shadow:0 0 0 2px #51dff3,0 0 22px #38ccf557}
+.preview,.title {position:absolute;opacity:0;transition:opacity .2s;pointer-events:none}
+.preview {inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+.title {inset:auto 0 0;background:#061020da;padding:8px 10px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.main:focus-visible :is(.preview,.title) {opacity:1;z-index:1}
+@media(hover:hover){.main:hover :is(.preview,.title){opacity:1;z-index:1}}
+.links {display:flex;gap:7px;justify-content:center}
+.links a {padding:8px;background:#aecbff0e;border-radius:12px}
+.links a:hover {background:#75c8ff26}
+.links img {width:20px;height:18px;object-fit:contain}
+@media(max-width:960px){.roster {grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:640px){.roster {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.chief{margin-top:16px}.avatar{width:60px;height:60px}}

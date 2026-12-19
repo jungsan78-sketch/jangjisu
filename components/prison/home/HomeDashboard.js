@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ALL_PRISON_MEMBERS } from '../../../data/prisonMembers';
 import { startVisibleInterval } from '../../../lib/visibleInterval';
+import { useHomeSnapshot } from './useHomeSnapshot';
 import LiveSpotlight from './LiveSpotlight';
 import styles from './Home.module.css';
 
@@ -45,7 +46,7 @@ function Today({ schedules, day }) {
         {items.map(({ time, title }, i) => <p key={i} className={title.includes('휴방') ? styles.off : ''}>
           {time && <b>{time}</b>}{title}
         </p>)}
-        {!items.length && <small>{schedules ? '등록된 일정이 없습니다.' : '일정 확인 중'}</small>}
+        {!schedules ? <div className={styles.lines} /> : !items.length && <small>등록된 일정이 없습니다.</small>}
       </div>
     </section>
   );
@@ -54,18 +55,20 @@ function Today({ schedules, day }) {
 function Awards({ slots }) {
   return <section className={styles.awards}>
     <header><a href="#shorts-hall">명예의 쇼츠 ↗</a><small>최근 30일</small></header>
-    {[slots?.jangjisu, slots?.memberTop1].map((video, i) => (
+    {!slots ? <div className={styles.lines} /> : [slots.jangjisu, slots.memberTop1, slots.memberTop2].map((video, i) => (
       <a key={i} className={styles.row} href={video?.url} target="_blank" rel="noreferrer">
-        <b>{i ? '멤버 1위' : '수장'}</b>
+        {video?.thumbnail && <img className={styles.silhouette} src={video.thumbnail} alt="" loading="lazy" />}
+        <b>{i ? `멤버 ${i}위` : '수장'}</b>
         {video ? <><Profile name={video.member} /><strong>{Number(video.views ?? video.viewsText?.replace(/[^0-9]/g, '')).toLocaleString('ko-KR')}회</strong></>
-          : <small>{slots ? '등록된 쇼츠 없음' : '확인 중'}</small>}
+          : <small>등록된 쇼츠 없음</small>}
       </a>
     ))}
   </section>;
 }
 
 function Podium({ month }) {
-  const [rows, setRows] = useState(null);
+  const [data, setRows] = useState(null);
+  const rows = useHomeSnapshot('podium:' + month, data, 60);
   useEffect(() => {
     const controller = new AbortController();
     async function load() {
@@ -90,12 +93,12 @@ function Podium({ month }) {
           <b data-rank={penaltyRank}>{penaltyRank}위</b><Profile name={nickname} />
           <strong>{penaltyScore.toFixed(2)}점</strong>
         </div>)}
-      {!rows?.length && <small>{rows ? '이번 달 집계 대기 중' : '순위 확인 중'}</small>}
+      {!rows ? <div className={styles.lines} /> : !rows.length && <small>이번 달 집계 대기 중</small>}
     </div>
   </section>;
 }
 
-export default function HomeDashboard({ schedules, slots, snapshot }) {
+export default function HomeDashboard({ schedules: incoming, slots: awards, snapshot }) {
   const [day, setDay] = useState(kstDay);
   useEffect(() => {
     let timer;
@@ -109,6 +112,8 @@ export default function HomeDashboard({ schedules, slots, snapshot }) {
     return () => { clearTimeout(timer); document.removeEventListener('visibilitychange', update); };
   }, []);
   const month = day.slice(0, 7);
+  const slots = useHomeSnapshot('awards', awards, 360);
+  const schedules = useHomeSnapshot('schedule:' + month, incoming, 60);
   return <div className={styles.home}>
     <LiveSpotlight snapshot={snapshot} slots={slots} />
     <div className={styles.cards}>

@@ -57,7 +57,20 @@
 .cards small {font-size:13px;color:#d3dbea}
 .row {font-size:15px;height:32px}
 .row strong {margin-left:auto;font-variant-numeric:tabular-nums}
-.awards .row {height:44px}
+.awards {position:relative;isolation:isolate;overflow:hidden}
+.awards .row {height:32px}
+.silhouette {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;
+  z-index:-1;opacity:0;transition:opacity .22s, transform .32s;mask-image:linear-gradient(90deg,#0004,#000 65%,#0006)}
+.row:is(:hover,:focus-visible) .silhouette {opacity:.42;transform:scale(1.04)}
+.awards .row:is(:hover,:focus-visible) {text-shadow:0 1px 6px #020415;color:#fff}
+.lines,.placeholder {background:linear-gradient(105deg,#92b6ee0e 28%,#badeff21 48%,#92b6ee0e 68%);
+  background-size:220% 100%;border-radius:12px;animation:soft 2s ease-in-out infinite}
+.lines {height:96px;mask-image:repeating-linear-gradient(#000 0 20px,transparent 20px 32px)}
+.placeholder {margin:5%;width:90%;height:170px}
+.rail .placeholder {height:260px}
+@media(max-width:950px){.rail .placeholder{height:54px;margin:4px}}
+@keyframes soft {to{background-position:200% 0}}
+@media(prefers-reduced-motion:reduce){.lines,.placeholder{animation:none}.silhouette{transition:none}}
 .row b {min-width:30px;color:var(--accent);font-size:14px}
 .awards b {min-width:52px}
 .row [data-rank="2"] {color:#dee9ff}

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 const QUICK_LINKS = [
-  { id: 'member-live', label: 'LIVE' },
+  { id: 'member-live', label: '조직도' },
   { id: 'notice', label: '공지사항' },
   { id: 'schedule', label: '방송 일정' },
   { id: 'recent-youtube', label: 'YOUTUBE' },

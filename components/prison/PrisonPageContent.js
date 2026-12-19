@@ -4,7 +4,8 @@ import { createPortal } from 'react-dom';
 import CalendarPreview from './CalendarPreview';
 import PrisonQuickNav from './PrisonQuickNav';
 import RecentYoutubeSection from './RecentYoutubeSection';
-import { PrisonMemberLiveGridContent } from '../PrisonMemberLiveGrid';
+import Organization from './home/Organization';
+import { useHomeSnapshot } from './home/useHomeSnapshot';
 import { ALL_PRISON_MEMBERS } from '../../data/prisonMembers';
 import MobileAppDrawer from '../navigation/MobileAppDrawer';
 import { useRouter } from 'next/router';
@@ -352,7 +353,9 @@ export function PrisonPageChrome({ children, wide = false, snapshot }) {
 }
 
 export default function PrisonPageContent() {
-  const snapshot = useLiveSnapshot(true);
+  const live = useLiveSnapshot(true);
+  const payload = useHomeSnapshot('live', live.payload, 5);
+  const snapshot = { ...live, payload };
   const [schedules, setSchedules] = useState(null);
   const [slots, setSlots] = useState(null);
   return (
@@ -361,7 +364,7 @@ export default function PrisonPageContent() {
       <PrisonQuickNav />
       <HomeDashboard snapshot={snapshot} schedules={schedules} slots={slots} />
       <div id="members" className="sou-member-live-section scroll-mt-24 w-full max-w-none">
-        <PrisonMemberLiveGridContent snapshot={snapshot} />
+        <Organization snapshot={snapshot} />
         <PrisonNoticeSection />
       </div>
       <CalendarPreview onSnapshot={setSchedules} />
