@@ -1,4 +1,25 @@
 .home {color:#f4f8ff;font-weight:750;letter-spacing:-.025em}
+.home {font-family:"Pretendard Variable",Pretendard,sans-serif}
+.home .cards header {background:transparent!important}
+.home .cards header a {display:inline-flex;align-items:center;gap:7px}
+.home .cards header a::before {display:inline-block;font-size:18px;filter:drop-shadow(0 3px 6px #06142766)}
+.today header a::before {content:"🗓️"}
+.awards header a::before {content:"▶";color:#cfb1ff}
+.podium header a::before {content:"🏆"}
+.home .row b[data-rank] {background:#ffcc620f;text-align:center;padding:2px 4px;border-radius:7px}
+.home .row b[data-rank="2"] {background:#bacde817}
+.home .row b[data-rank="3"] {background:#fc884f17}
+.home .rail,.home .events,.home .ranks,.home .picker>div,
+:global(.sou-prison-page):has(.home) :global(aside) {
+  scrollbar-width:thin;
+  scrollbar-color:#516780 transparent;
+}
+@media(max-width:950px) {
+  .home .rail {scrollbar-width:none}
+}
+@media(max-width:370px),(min-width:951px) and (max-width:1020px),(min-width:1280px) and (max-width:1360px) {
+  .home .cards header a::before {display:none}
+}
 .home button {cursor:pointer;border:0;color:inherit}
 .home a:hover,.home button:hover {color:#87f5ff}
 .home :focus-visible {outline:2px solid #70defb;outline-offset:-2px}
