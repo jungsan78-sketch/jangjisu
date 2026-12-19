@@ -29,6 +29,9 @@ export default function BroadcastDataDashboard() {
   const [categoryLoading, setCategoryLoading] = useState(true);
   const [selectedMemberId, setSelectedMemberId] = useState('iamquaddurup');
   const [rankingMode, setRankingMode] = useState('peakViewers');
+  useEffect(() => {
+    if (window.location.hash === '#penalty') setRankingMode('penalty');
+  }, []);
   const [loading, setLoading] = useState(true);
   const [verifying, setVerifying] = useState(false);
   const [error, setError] = useState('');
@@ -144,4 +147,3 @@ export default function BroadcastDataDashboard() {
     </div>
   );
 }
-

@@ -109,7 +109,7 @@ function HallSpot({ medal, award, video, highlight = false, tone = 'gold' }) {
   );
 }
 
-export default function ShortsHallOfFame() {
+export default function ShortsHallOfFame({ onSnapshot } = {}) {
   const [payload, setPayload] = useState({ loaded: false, slots: {} });
 
   useEffect(() => {
@@ -119,10 +119,11 @@ export default function ShortsHallOfFame() {
         const res = await fetch('/api/shorts-hall-of-fame?members=20261002');
         const json = res.ok ? await res.json() : null;
         if (!mounted) return;
-        setPayload({ ...filterPrisonHallPayload(json || {}), loaded: true });
+        if (!json?.slots) throw new Error('Missing awards');
+        setPayload({ ...filterPrisonHallPayload(json), loaded: true });
       } catch {
         if (!mounted) return;
-        setPayload({ loaded: true, slots: {} });
+        setPayload((previous) => previous.loaded ? previous : { loaded: true, slots: {} });
       }
     }
 
@@ -134,6 +135,7 @@ export default function ShortsHallOfFame() {
     };
   }, []);
 
+  useEffect(() => { if (payload.loaded) onSnapshot?.(payload.slots); }, [payload, onSnapshot]);
   const slots = payload?.slots || {};
 
   return (

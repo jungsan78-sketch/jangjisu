@@ -142,14 +142,15 @@ function LiveGridSkeleton({ failed = false }) {
   return <div className="sou-member-live-grid grid w-full max-w-none grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-busy={!failed}>{skeletonItems.map((item) => <div key={item} className="min-h-[260px]"><div className="aspect-video rounded-[24px] bg-white/[0.035]" /><div className="mt-3 flex gap-3"><div className="h-11 w-11 rounded-full bg-white/[0.055]" /><div className="flex-1"><div className="h-5 w-28 rounded-full bg-white/[0.055]" /><div className="mt-3 h-4 w-full rounded-full bg-white/[0.04]" /><div className="mt-2 h-4 w-2/3 rounded-full bg-white/[0.035]" /></div></div></div>)}{failed ? <div className="col-span-full rounded-[22px] bg-amber-300/8 px-5 py-4 text-sm font-black text-amber-100/80">라이브/게시글 상태를 확인하는 중입니다.</div> : null}</div>;
 }
 
-export function PrisonMemberLiveGridContent() {
-  const [livePayload, setLivePayload] = useState(null);
+export function PrisonMemberLiveGridContent({ snapshot } = {}) {
+  const [localPayload, setLivePayload] = useState(null);
   const [postsPayload, setPostsPayload] = useState(null);
   const [loaded, setLoaded] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
 
   useEffect(() => {
     let mounted = true;
+    if (snapshot) return undefined;
     async function loadLive() {
       try {
         const res = await fetch('/api/live-status?members=20260729');
@@ -167,7 +168,7 @@ export function PrisonMemberLiveGridContent() {
     loadLive();
     const stopPolling = startVisibleInterval(loadLive, LIVE_REFRESH_INTERVAL_MS);
     return () => { mounted = false; stopPolling(); };
-  }, []);
+  }, [Boolean(snapshot)]);
 
   useEffect(() => {
     let mounted = true;
@@ -190,6 +191,7 @@ export function PrisonMemberLiveGridContent() {
     return () => { mounted = false; stopPolling(); };
   }, []);
 
+  const livePayload = snapshot ? snapshot.payload : localPayload;
   const statuses = livePayload?.statuses || {};
   const posts = postsPayload?.posts || {};
   const hasResolvedData = Boolean(livePayload?.statuses || postsPayload?.posts);
@@ -199,7 +201,7 @@ export function PrisonMemberLiveGridContent() {
   const liveCount = liveMembers.length;
   const fetchedAt = formatFetchedAt(livePayload?.fetchedAt);
 
-  return <section data-sou-react-live-grid="true" className="sou-member-live-section mt-6 w-full max-w-none"><ShortsHallOfFame /><PrisonNoticeSection /><div id="member-live" className="scroll-mt-6"><div className="mb-6 flex w-full max-w-none flex-col justify-between gap-3 border-t border-white/10 pt-8 sm:flex-row sm:items-end"><div><h3 className="text-[24px] font-black tracking-[-0.04em] text-white sm:text-[28px]">수용소 멤버 LIVE</h3></div><div className="rounded-full bg-white/[0.055] px-4 py-2 text-xs font-bold text-white/58 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">{hasResolvedData ? `ON ${liveCount}명 · ${fetchedAt || '방금'} 갱신` : '라이브/게시글 불러오는 중'}</div></div>{hasResolvedData ? <><div className="sou-member-live-grid grid w-full max-w-none grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{liveMembers.map((member) => <MemberCard key={member.nickname} member={member} status={statuses[member.nickname]} />)}</div>{liveMembers.length === 0 ? <div className="rounded-[22px] bg-white/[0.03] px-5 py-8 text-center text-sm font-medium text-white/48">현재 방송 중인 멤버가 없습니다.</div> : null}<div className="mt-10 border-t border-white/[0.07] pt-6"><div className="mb-4 flex items-center justify-between gap-3"><h4 className="text-[16px] font-bold text-white/72">방송 종료</h4><span className="text-[11px] font-medium text-white/34">{offlineMembers.length}명</span></div><div className="grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3">{offlineMembers.map((member) => <OfflineMemberCard key={member.nickname} member={member} status={statuses[member.nickname]} />)}</div></div></> : <LiveGridSkeleton failed={loaded && loadFailed} />}</div></section>;
+  return <section data-sou-react-live-grid="true" className="sou-member-live-section mt-6 w-full max-w-none">{!snapshot && <><ShortsHallOfFame /><PrisonNoticeSection /></>}<div id="member-live" className="scroll-mt-24"><div className="mb-6 flex w-full max-w-none flex-col justify-between gap-3 border-t border-white/10 pt-8 sm:flex-row sm:items-end"><div><h3 className="text-[24px] font-black tracking-[-0.04em] text-white sm:text-[28px]">수용소 멤버 LIVE <span className="text-cyan-300">{hasResolvedData && liveCount}</span></h3></div><div className="rounded-full bg-white/[0.055] px-4 py-2 text-xs font-bold text-white/58 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">{hasResolvedData ? `ON ${liveCount}명 · ${fetchedAt || '방금'} 갱신` : '라이브/게시글 불러오는 중'}</div></div>{hasResolvedData ? <><div className="sou-member-live-grid grid w-full max-w-none grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{liveMembers.map((member) => <MemberCard key={member.nickname} member={member} status={statuses[member.nickname]} />)}</div>{liveMembers.length === 0 ? <div className="rounded-[22px] bg-white/[0.03] px-5 py-8 text-center text-sm font-medium text-white/48">{snapshot?.failed ? '방송 상태 확인 중입니다.' : '현재 방송 중인 멤버가 없습니다.'}</div> : null}<div className="mt-10 border-t border-white/[0.07] pt-6"><div className="mb-4 flex items-center justify-between gap-3"><h4 className="text-[16px] font-bold text-white/72">방송 종료</h4><span className="text-[11px] font-medium text-white/34">{offlineMembers.length}명</span></div><div className="grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3">{offlineMembers.map((member) => <OfflineMemberCard key={member.nickname} member={member} status={statuses[member.nickname]} />)}</div></div></> : <LiveGridSkeleton failed={loaded && loadFailed} />}</div></section>;
 }
 
 export default function PrisonMemberLiveGrid() {
@@ -219,4 +221,3 @@ export default function PrisonMemberLiveGrid() {
   if (!mountNode) return null;
   return createPortal(<PrisonMemberLiveGridContent />, mountNode);
 }
-

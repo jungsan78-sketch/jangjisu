@@ -1,4 +1,5 @@
 import { ALL_PRISON_MEMBERS } from '../../data/prisonMembers';
+import { buildPenaltyRankings } from '../../lib/prisonPenaltyScore';
 import { isActivePrisonMember } from '../../lib/activePrisonMembers';
 import { applyPrisonBroadcastDataOverrides } from '../../data/prisonBroadcastDataOverrides';
 import { readBroadcastDataCache, writeBroadcastDataCache } from '../../lib/prisonBroadcastDataCache';
@@ -331,6 +332,21 @@ export default async function handler(req, res) {
   }
 
   try {
+    // Home is read-only: a cache miss must never trigger a provider refresh.
+    if (req.query.view === 'podium') {
+      const { record } = await readBroadcastDataCache(cacheKey(monthInfo));
+      const snapshot = record?.payload;
+      if (!snapshot || snapshot.monthKey !== monthInfo.monthKey) {
+        res.setHeader('Cache-Control', 's-maxage=60');
+        return res.status(200).json({ monthKey: monthInfo.monthKey, podium: [] });
+      }
+      const { rankings } = withRankings(applyPrisonBroadcastDataOverrides(publicPayload(snapshot)));
+      const podium = buildPenaltyRankings(rankings.peakViewers)
+        .filter(({ penaltyReady, penaltyRank }) => penaltyReady && penaltyRank <= 3)
+        .map(({ nickname, penaltyRank, penaltyScore }) => ({ nickname, penaltyRank, penaltyScore }));
+      res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=3600');
+      return res.status(200).json({ monthKey: monthInfo.monthKey, podium });
+    }
     let monthState = await loadMonth(monthInfo);
     if (verify && requestedMember) monthState = await verifyMemberMonth(monthState, monthInfo, requestedMember);
     res.setHeader('Cache-Control', verify ? 'no-store' : 's-maxage=300, stale-while-revalidate=3600');

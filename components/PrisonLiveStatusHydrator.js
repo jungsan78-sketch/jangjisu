@@ -201,7 +201,7 @@ function stabilizeSchedule() {
 
 function renderPausedMembers() {
   const section = document.getElementById('members');
-  if (!section) return;
+  if (!section || section.querySelector('[data-sou-react-live-grid="true"]')) return;
   if (section.getAttribute('data-sou-members-paused') === 'true') return;
   section.className = 'sou-member-live-section';
   section.setAttribute('data-sou-members-paused', 'true');

@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 
 const QUICK_LINKS = [
-  { id: 'shorts-hall', label: '명예의 쇼츠', icon: '🏆' },
-  { id: 'notice', label: '공지사항', icon: '📢' },
-  { id: 'member-live', label: '멤버 LIVE', icon: '●' },
-  { id: 'schedule', label: '방송 일정', icon: '▦' },
-  { id: 'recent-youtube', label: 'YOUTUBE', icon: '▶' },
+  { id: 'member-live', label: 'LIVE' },
+  { id: 'notice', label: '공지사항' },
+  { id: 'schedule', label: '방송 일정' },
+  { id: 'recent-youtube', label: 'YOUTUBE' },
+  { id: 'shorts-hall', label: '명예의 쇼츠' },
 ];
 
 export default function PrisonQuickNav() {
@@ -71,7 +71,7 @@ export default function PrisonQuickNav() {
 
   return (
     <nav aria-label="수용소 섹션 바로가기" className="sou-prison-quick-nav relative hidden h-[60px] w-full xl:block">
-      <div className="fixed left-[302px] right-7 top-3 z-40 grid grid-cols-5 gap-2 rounded-[22px] bg-[#07101c]/92 p-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.07),0_18px_48px_rgba(0,0,0,0.38),0_0_24px_rgba(56,189,248,0.07)] backdrop-blur-xl">
+      <div className="fixed left-[274px] right-0 top-0 z-40 flex gap-8 bg-[#080f1b]/95 px-8 shadow-lg backdrop-blur-xl">
         {QUICK_LINKS.map((item) => {
           const active = activeId === item.id;
           return (
@@ -80,9 +80,8 @@ export default function PrisonQuickNav() {
               href={`#${item.id}`}
               onClick={(event) => moveToSection(event, item.id)}
               aria-current={active ? 'location' : undefined}
-              className={`flex h-11 w-full items-center justify-center gap-2 rounded-[15px] px-2.5 text-[12px] font-bold transition duration-300 ${active ? 'bg-cyan-300 text-[#04101b] shadow-[0_0_22px_rgba(103,232,249,0.34)]' : 'bg-white/[0.045] text-white/68 hover:bg-white/10 hover:text-white'}`}
+              className={`flex h-16 items-center px-2 text-base font-black transition ${active ? 'text-cyan-300 shadow-[inset_0_-3px_#67e8f9]' : 'text-slate-300 hover:text-white'}`}
             >
-              <span aria-hidden="true" className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-[10px] text-[12px] ${active ? 'bg-[#04101b]/10' : 'bg-white/[0.055]'}`}>{item.icon}</span>
               <span className="whitespace-nowrap">{item.label}</span>
             </a>
           );

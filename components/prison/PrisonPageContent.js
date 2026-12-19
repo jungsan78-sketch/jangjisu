@@ -9,6 +9,9 @@ import { ALL_PRISON_MEMBERS } from '../../data/prisonMembers';
 import MobileAppDrawer from '../navigation/MobileAppDrawer';
 import { useRouter } from 'next/router';
 import PrisonDepartureNotice from './PrisonDepartureNotice';
+import HomeDashboard from './home/HomeDashboard';
+import ShortsHallOfFame from './ShortsHallOfFame';
+import PrisonNoticeSection from './PrisonNoticeSection';
 
 const LIVE_REFRESH_INTERVAL_MS = 5 * 60 * 1000;
 const LOGO_SRC = '/prison-logo.webp';
@@ -119,19 +122,20 @@ function LivePreviewCard({ preview }) {
   );
 }
 
-function LiveMemberList() {
+function useLiveSnapshot(enabled) {
   const [payload, setPayload] = useState(null);
   const [failed, setFailed] = useState(false);
-  const [preview, setPreview] = useState(null);
+
 
   useEffect(() => {
+    if (!enabled) return undefined;
     let mounted = true;
     async function loadLive() {
       try {
         const res = await fetch('/api/live-status?members=20260729');
         const json = res.ok ? await res.json() : null;
         if (!mounted) return;
-        setPayload(json || null);
+        if (json?.statuses) setPayload(json);
         setFailed(!json);
       } catch {
         if (!mounted) return;
@@ -145,7 +149,14 @@ function LiveMemberList() {
       mounted = false;
       stopPolling();
     };
-  }, []);
+  }, [enabled]);
+  return { payload, failed };
+}
+
+function LiveMemberList({ snapshot }) {
+  const fallback = useLiveSnapshot(!snapshot);
+  const { payload, failed } = snapshot || fallback;
+  const [preview, setPreview] = useState(null);
 
   const liveMembers = useMemo(() => {
     const statuses = payload?.statuses || {};
@@ -210,9 +221,9 @@ function LiveMemberList() {
   );
 }
 
-export function PrisonSidebar() {
+export function PrisonSidebar({ snapshot } = {}) {
   return (
-    <aside className="fixed left-0 top-0 z-50 hidden h-screen w-[274px] border-r border-white/10 bg-[#05070c]/92 px-5 py-5 shadow-[18px_0_70px_rgba(0,0,0,0.28)] backdrop-blur-xl xl:block">
+    <aside className="fixed left-0 top-0 z-50 hidden h-screen overflow-y-auto overflow-x-hidden w-[274px] border-r border-white/10 bg-[#05070c]/92 px-5 py-5 shadow-[18px_0_70px_rgba(0,0,0,0.28)] backdrop-blur-xl xl:block">
       <a href="/jangjisu-prison#top" className="mb-5 flex h-[210px] items-center justify-center overflow-visible p-0">
         <SidebarLogo />
       </a>
@@ -232,7 +243,7 @@ export function PrisonSidebar() {
         </div>
       </nav>
 
-      <LiveMemberList />
+      <LiveMemberList snapshot={snapshot} />
     </aside>
   );
 }
@@ -263,7 +274,7 @@ export function MobilePrisonNav() {
   );
 }
 
-export function PrisonPageChrome({ children, wide = false }) {
+export function PrisonPageChrome({ children, wide = false, snapshot }) {
   return (
     <>
       <style jsx global>{`
@@ -327,7 +338,7 @@ export function PrisonPageChrome({ children, wide = false }) {
         </div>
 
         <div className="sou-prison-shell relative min-h-screen w-full max-w-none overflow-x-hidden">
-          <PrisonSidebar />
+          <PrisonSidebar snapshot={snapshot} />
           <div className="sou-prison-content min-w-0 max-w-none">
             <MobilePrisonNav />
             <main className={`sou-prison-main relative w-full max-w-none px-3 py-3 sm:px-5 sm:py-6 lg:px-6 lg:py-8 xl:px-7 ${wide ? 'sou-prison-main-wide overflow-x-visible' : 'overflow-x-hidden'}`}>
@@ -341,23 +352,21 @@ export function PrisonPageChrome({ children, wide = false }) {
 }
 
 export default function PrisonPageContent() {
+  const snapshot = useLiveSnapshot(true);
+  const [schedules, setSchedules] = useState(null);
+  const [slots, setSlots] = useState(null);
   return (
-    <PrisonPageChrome>
+    <PrisonPageChrome snapshot={snapshot}>
       <PrisonDepartureNotice />
       <PrisonQuickNav />
-      <section className="sou-theme-preserve-dark overflow-hidden rounded-[26px] border border-white/10 bg-black shadow-[0_24px_70px_rgba(0,0,0,0.36)] sm:rounded-[36px]" aria-label="장지수용소 대문">
-        <div className="relative overflow-hidden">
-          <img src="/jangjisu-prison-hero.png" alt="장지수용소" className="block h-auto w-full object-contain" />
-          <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(5,7,12,0.18),transparent_16%,transparent_84%,rgba(5,7,12,0.18)),linear-gradient(180deg,rgba(0,0,0,0.015),transparent_52%,rgba(5,7,12,0.14))]" />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#05070c]/45 to-transparent sm:h-16" />
-        </div>
-      </section>
-
-      <div id="members" className="scroll-mt-6 w-full max-w-none overflow-x-hidden">
-        <PrisonMemberLiveGridContent />
+      <HomeDashboard snapshot={snapshot} schedules={schedules} slots={slots} />
+      <div id="members" className="sou-member-live-section scroll-mt-24 w-full max-w-none">
+        <PrisonMemberLiveGridContent snapshot={snapshot} />
+        <PrisonNoticeSection />
       </div>
-      <CalendarPreview />
+      <CalendarPreview onSnapshot={setSchedules} />
       <RecentYoutubeSection />
+      <div className="mt-10"><ShortsHallOfFame onSnapshot={setSlots} /></div>
     </PrisonPageChrome>
   );
 }

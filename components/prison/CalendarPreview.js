@@ -116,7 +116,7 @@ function CompactScheduleSegments({ title, offDay = false, jangjisu = false }) {
   );
 }
 
-export default function CalendarPreview() {
+export default function CalendarPreview({ onSnapshot } = {}) {
   const [selectedMember, setSelectedMember] = useState('전체보기');
   const [centerDate, setCenterDate] = useState(() => startOfDay(getCurrentKstDate()));
   const [scheduleState, setScheduleState] = useState(() => Object.fromEntries(PRISON_SCHEDULE_SOURCES.map((source) => [source.key, { monthLabel: '', items: [], sourceUrl: '', loaded: false }])));
@@ -201,6 +201,10 @@ export default function CalendarPreview() {
         month: Number(item.month || parsedMonth.month),
       })));
   }, [scheduleEntries, parsedMonth]);
+
+  useEffect(() => {
+    if (isLoaded) onSnapshot?.(schedules);
+  }, [isLoaded, schedules, onSnapshot]);
 
   const selectedSource = scheduleEntries.find((entry) => entry.member === selectedMember);
   const visibleSchedules = selectedMember === '전체보기' ? schedules : schedules.filter((item) => item.member === selectedMember);
