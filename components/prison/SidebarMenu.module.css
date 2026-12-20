@@ -1,0 +1,67 @@
+.shell {
+  margin-inline: -10px;
+  font-family: "Pretendard Variable", Pretendard, sans-serif;
+}
+.brand {
+  display: grid;
+  place-items: center;
+  height: 140px;
+  margin-bottom: 18px;
+  background: radial-gradient(ellipse closest-side, #00dddb24, transparent);
+}
+.brand img { width: 148px; height: 148px; object-fit: contain; }
+.menu {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px 6px;
+}
+.link {
+  --accent: 255 197 55;
+  --ink: #ffe5a2;
+  --wash: .035;
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 46px;
+  padding: 0 6px 0 25px;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -.035em;
+  white-space: nowrap;
+  border-radius: 9px;
+  color: var(--ink);
+  background: linear-gradient(115deg, rgb(var(--accent) / var(--wash)), transparent 110%), #131e30;
+  box-shadow: inset 0 1px 0 #acdeff0b, inset 0 5px 10px -7px rgb(var(--accent) / .3);
+  transition: color .2s, box-shadow .2s;
+}
+.link[data-wide=true] { grid-column: span 2; padding: 0 11px 0 30px; font-size: 16px; }
+.link[data-tone=red] { --accent: 255 101 122; --ink: #ffc9d3; --wash: .055; }
+.link[data-tone=green] { --accent: 0 205 125; --ink: #8cf7c2; --wash: .11; }
+.link[data-tone=teal] { --accent: 14 226 221; --ink: #95f9f3; --wash: .1; }
+.link[data-tone=indigo] { --accent: 145 164 255; --ink: #d4dcff; --wash: .075; }
+.link::before {
+  content: '';
+  position: absolute;
+  left: 10px;
+  width: 7px;
+  height: 7px;
+  border-radius: 8px;
+  background: rgb(var(--accent));
+  box-shadow: 0 0 10px rgb(var(--accent) / .24);
+}
+.link svg { margin-left: auto; width: 17px; opacity: .68; transition: transform .2s; }
+.link:hover svg { opacity: 1; transform: translateX(2px); }
+.link:hover, .link:focus-visible, .link[aria-current] {
+  box-shadow: inset 0 1px 1px rgb(var(--accent) / .22), inset 70px 0 64px -38px rgb(var(--accent) / .18);
+  color: #fff;
+}
+.link[aria-current]::before {
+  height: 22px;
+  width: 5px;
+  box-shadow: 0 0 12px rgb(var(--accent) / .68);
+}
+.link:focus, .brand:focus { outline: none; }
+.link:focus-visible, .brand:focus-visible { outline: 2px solid #5edee5; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .link, .link svg { transition: none; }
+}
