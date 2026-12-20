@@ -1,3 +1,7 @@
+:global(aside):has(> .shell) {
+  scrollbar-width: thin;
+  scrollbar-color: #516780 transparent;
+}
 .shell {
   margin-inline: -10px;
   font-family: "Pretendard Variable", Pretendard, sans-serif;
