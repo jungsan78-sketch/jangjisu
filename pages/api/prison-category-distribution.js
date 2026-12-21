@@ -1,3 +1,4 @@
+import recovery from '../../data/categoryRecovery.json';
 import { ALL_PRISON_MEMBERS } from '../../data/prisonMembers';
 import { readSnapshotCache, writeSnapshotCache } from '../../lib/cloudflareSnapshotCache';
 import { fetchTrackifyCategoryDistribution } from '../../lib/prisonCategoryDistribution';
@@ -55,6 +56,17 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true, stale: false, storage: result.storage, cachedAt: result.record.cachedAt, ...result.record.payload });
   } catch (error) {
     const reason = error?.categoryReason || (error?.name === 'TimeoutError' ? 'timeout' : 'request-failed');
+    // One-time verified December snapshot. Never displace a newer or valid live result.
+    if (monthInfo.monthKey === '2026-12' && monthInfo.monthKey === recovery.monthKey &&
+        recovery.entries[memberId] && Number(cache.record?.cachedAt || 0) < recovery.cachedAt &&
+        Date.now() - recovery.cachedAt < 3600000) {
+      const payload = { ...recovery.entries[memberId], memberId, monthKey: monthInfo.monthKey,
+        monthLabel: monthInfo.monthLabel, source: 'trackify', range: recovery.range };
+      const record = { cachedAt: recovery.cachedAt, payload };
+      const storage = await writeSnapshotCache(cache, key, record, getReplayMonthStorageTtl(monthInfo));
+      return res.status(200).json({ ok: true, stale: false, storage, cachedAt: record.cachedAt, ...payload,
+        ...(debug ? { recovered: true, refreshError: reason } : {}) });
+    }
     const info = debug ? { refreshError: reason } : {};
     if (cache.record?.payload) {
       return res.status(200).json({ ok: true, ...info, stale: true, storage: cache.storage, cachedAt: cache.record.cachedAt, ...cache.record.payload });
