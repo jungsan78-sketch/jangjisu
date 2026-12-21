@@ -1,3 +1,4 @@
+import categoryStyles from './Category.module.css';
 import styles from './Broadcast.module.css';
 import metrics from './Metrics.module.css';
 import { useEffect, useMemo, useState } from 'react';
@@ -125,7 +126,7 @@ export default function BroadcastDataDashboard() {
           <div className={styles.ranking}>
             <BroadcastDataRanking previous={monthKey !== payload?.availableMonths?.[0]?.monthKey} rankings={payload?.rankings} mode={rankingMode} onModeChange={setRankingMode} selectedMemberId={selectedMemberId} onSelectMember={selectMember} />
           </div>
-          <div className="mt-5"><BroadcastCategoryDistribution member={selectedMember} payload={categoryPayload} loading={categoryLoading} /></div>
+          <div className={categoryStyles.panel}><BroadcastCategoryDistribution key={`${monthKey}:${selectedMemberId}`} member={selectedMember} payload={categoryPayload} loading={categoryLoading} /></div>
           <div className={metrics.calendar}>
             <BroadcastDataCalendar
               monthKey={monthKey}

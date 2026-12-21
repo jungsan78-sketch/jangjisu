@@ -10,11 +10,10 @@ function formatDuration(seconds) {
   return `${minutes}분`;
 }
 
-export default function ReplayDayPopover({ replays = [] }) {
+export default function ReplayDayPopover({ replays = [], active, previewKey, setPreview }) {
   const anchorRef = useRef(null);
-  const pinnedRef = useRef(false);
+  const dialogRef = useRef(null);
   const closeTimerRef = useRef(null);
-  const [active, setActive] = useState(false);
   const [position, setPosition] = useState(null);
   const sortedReplays = useMemo(
     () => [...replays].sort((a, b) => String(a.startedAt || '').localeCompare(String(b.startedAt || ''))),
@@ -28,19 +27,17 @@ export default function ReplayDayPopover({ replays = [] }) {
 
   const openPreview = () => {
     clearCloseTimer();
-    setActive(true);
+    setPreview(previewKey);
   };
 
   const scheduleClose = () => {
     clearCloseTimer();
-    if (pinnedRef.current) return;
-    closeTimerRef.current = setTimeout(() => setActive(false), 140);
+    closeTimerRef.current = setTimeout(closePreview, 180);
   };
 
   const closePreview = () => {
-    pinnedRef.current = false;
     clearCloseTimer();
-    setActive(false);
+    setPreview(current => current === previewKey ? null : current);
   };
 
   useEffect(() => {
@@ -63,17 +60,27 @@ export default function ReplayDayPopover({ replays = [] }) {
       setPosition({ left, top: Math.max(viewportPadding, top), width });
     };
 
+    const outside = ({ target }) => {
+      if (!anchorRef.current?.contains(target) && !dialogRef.current?.contains(target)) closePreview();
+    };
+    const onScroll = ({ target }) => {
+      if (!dialogRef.current?.contains(target)) closePreview();
+    };
+    document.addEventListener('pointerdown', outside, true);
+    document.addEventListener('focusin', outside, true);
     updatePosition();
     window.addEventListener('resize', updatePosition);
-    window.addEventListener('scroll', updatePosition, true);
+    window.addEventListener('scroll', onScroll, true);
     const onKeyDown = (event) => { if (event.key === 'Escape') closePreview(); };
     window.addEventListener('keydown', onKeyDown);
     return () => {
+      document.removeEventListener('pointerdown', outside, true);
+      document.removeEventListener('focusin', outside, true);
       window.removeEventListener('resize', updatePosition);
-      window.removeEventListener('scroll', updatePosition, true);
+      window.removeEventListener('scroll', onScroll, true);
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [active, sortedReplays.length]);
+  }, [active, sortedReplays.length, previewKey, setPreview]);
 
   useEffect(() => () => clearCloseTimer(), []);
 
@@ -94,22 +101,24 @@ export default function ReplayDayPopover({ replays = [] }) {
         type="button"
         aria-expanded={active}
         aria-label={`${firstReplay.title}${sortedReplays.length > 1 ? ` 외 ${sortedReplays.length - 1}개` : ''} 다시보기 목록 열기`}
-        onMouseEnter={openPreview}
-        onMouseLeave={scheduleClose}
-        onFocus={openPreview}
-        onClick={() => {
-          pinnedRef.current = !active || !pinnedRef.current;
-          setActive(!active || pinnedRef.current);
+        onPointerEnter={e => { if (e.pointerType === 'mouse') openPreview(); }}
+        onPointerLeave={e => { if (e.pointerType === 'mouse') scheduleClose(); }}
+        onClick={e => {
+          if (active && e.nativeEvent.pointerType === 'touch') closePreview();
+          else openPreview();
+          if (!e.detail) requestAnimationFrame(() => dialogRef.current?.querySelector('button')?.focus());
         }}
         className={`absolute inset-0 z-20 cursor-pointer rounded-2xl bg-transparent transition duration-200 hover:bg-teal-300/[0.035] hover:shadow-[inset_0_0_0_1px_rgba(94,234,212,0.20),0_12px_30px_rgba(0,0,0,0.12)] focus:outline-none focus-visible:shadow-[inset_0_0_0_2px_rgba(165,243,252,0.58)] ${active ? 'bg-teal-300/[0.025] shadow-[inset_0_0_0_1px_rgba(94,234,212,0.25)]' : ''}`}
       />
 
       {active && position && typeof document !== 'undefined' ? createPortal(
         <div
+          ref={dialogRef}
           role="dialog"
           aria-label="해당 날짜 다시보기 목록"
-          onMouseEnter={clearCloseTimer}
-          onMouseLeave={scheduleClose}
+          onPointerEnter={clearCloseTimer}
+          onFocus={clearCloseTimer}
+          onPointerLeave={e => { if (e.pointerType === 'mouse') scheduleClose(); }}
           className="fixed z-[400] overflow-hidden rounded-[20px] border border-teal-200/20 bg-[#07131f]/98 shadow-[0_26px_80px_rgba(0,0,0,0.65),0_0_34px_rgba(45,212,191,0.10)] backdrop-blur-xl"
           style={{ left: position.left, top: position.top, width: position.width, maxHeight: 'calc(100vh - 24px)' }}
         >

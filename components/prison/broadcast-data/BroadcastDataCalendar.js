@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import ReplayDayPopover from './ReplayDayPopover';
 
 const numberFormat = new Intl.NumberFormat('ko-KR');
@@ -73,6 +74,7 @@ function Metric({ label, value, suffix, displayValue, pending = false, best = fa
 }
 
 export default function BroadcastDataCalendar({ monthKey, member, verifying, replayPayload, replayLoading }) {
+  const [preview, setPreview] = useState(null);
   if (!member) return null;
   const cells = calendarCells(monthKey, member.days, replayPayload?.items);
   const highs = monthlyHighs(cells);
@@ -105,6 +107,7 @@ export default function BroadcastDataCalendar({ monthKey, member, verifying, rep
           ))}
           {cells.map((cell, index) => {
             if (!cell) return <div key={`blank-${index}`} data-blank="" />;
+            const previewKey = `${member.id}:${monthKey}:${cell.day}`;
             const data = cell.data;
             const replays = cell.replays || [];
             const dailyBroadcastMinutes = dailyMinutes(cell);
@@ -113,7 +116,8 @@ export default function BroadcastDataCalendar({ monthKey, member, verifying, rep
               <article key={cell.day} data-day={cell.day} data-active={active} data-week={index % 7}>
                 <div data-date="">
                   <b>{cell.day}일<small> {WEEKDAYS[index % 7]}요일</small></b>
-                  <ReplayDayPopover replays={replays} />
+                  <ReplayDayPopover replays={replays} active={preview === previewKey}
+                    previewKey={previewKey} setPreview={setPreview} />
                 </div>
                 {active ? (
                   <div data-stats="">
