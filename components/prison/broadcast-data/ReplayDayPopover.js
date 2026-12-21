@@ -82,9 +82,12 @@ export default function ReplayDayPopover({ replays = [] }) {
 
   return (
     <>
-      <span className="min-w-0 flex-1 truncate rounded-lg bg-teal-300/[0.08] px-2 py-1 text-[10px] font-black text-teal-100/80">
-        {firstReplay.title}
-        {sortedReplays.length > 1 ? ` 외 ${sortedReplays.length - 1}개` : ''}
+      <span data-replay="">
+        <span>{firstReplay.title}</span>
+        {sortedReplays.length > 1 && <small>외 {sortedReplays.length - 1}개</small>}
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2">
+          <path d="m3 6 5 5 5-5" />
+        </svg>
       </span>
       <button
         ref={anchorRef}
@@ -144,4 +147,3 @@ export default function ReplayDayPopover({ replays = [] }) {
     </>
   );
 }
-

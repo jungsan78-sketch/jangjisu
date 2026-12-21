@@ -4,26 +4,30 @@ import { buildPenaltyRankings, PENALTY_METRICS, PENALTY_MAX_SCORE } from '../../
 const numberFormat = new Intl.NumberFormat('ko-KR');
 const scoreFormat = new Intl.NumberFormat('ko-KR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-const podiumStyles = [
-  { label: '금', rgb: '232, 184, 83', light: '#ffe5a4', dark: '#926022' },
-  { label: '은', rgb: '175, 195, 217', light: '#ecf4ff', dark: '#61768f' },
-  { label: '동', rgb: '204, 140, 98', light: '#ffd8bb', dark: '#84513a' },
+const metals = ['금', '은', '동'];
+const modes = [
+  ['peakViewers', '최고 시청자', '#c4b5fd'],
+  ['cumulativeViewers', '누적 시청자', '#72ebc0'],
+  ['broadcastMinutes', '방송시간', '#ffda83'],
+  ['donations', '별풍선', '#69e8fa'],
+  ['penalty', '벌칙점수', '#ffa3b5'],
 ];
 
-function RankBadge({ index, rank = index + 1 }) {
-  const metal = rank ? podiumStyles[rank - 1] : null;
+function RankBadge({ rank, metal }) {
   return (
-    <span
-      aria-label={rank ? `${rank}위${metal ? `, ${metal.label}` : ''}` : '집계 중'}
-      className={`relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[14px] font-black tabular-nums ${metal ? 'text-xl' : 'bg-white/[0.05] text-sm text-white/45'}`}
-      style={metal ? {
-        color: metal.light,
-        background: `linear-gradient(145deg, rgba(${metal.rgb}, 0.28), rgba(${metal.rgb}, 0.07) 52%, rgba(${metal.rgb}, 0.16))`,
-        boxShadow: `inset 0 0 0 1px rgba(${metal.rgb}, 0.48), inset 0 1px 0 rgba(${metal.rgb}, 0.55), 0 4px 16px rgba(${metal.rgb}, 0.09)`,
-        textShadow: `0 2px 5px ${metal.dark}`,
-      } : undefined}
-    >
-      {metal && <span aria-hidden="true" className="pointer-events-none absolute inset-x-2 top-0 h-px" style={{ background: `linear-gradient(90deg, transparent, ${metal.light}, transparent)` }} />}
+    <span data-badge="" aria-label={rank ? `${rank}위${metal ? ', ' + metal : ''}` : '집계 중'}>
+      {metal && (
+        <svg aria-hidden="true" viewBox="0 0 80 72" fill="currentColor">
+          {[1, -1].map(side => (
+            <g key={side} transform={side === 1 ? undefined : 'translate(80 0) scale(-1 1)'}>
+              <path d="M35 66Q-3 51 16 15Q0 52 35 65Z" />
+              {[[16,17,35],[11,26,8],[10,36,-13],[13,46,-30],[19,55,-48],[28,62,-65]].map(([x,y,a]) => (
+                <path key={y} transform={`translate(${x} ${y}) rotate(${a})`} d="M0 0Q-7 -4 -4 -12Q1 -9 0 0M1 0Q1 -7 7 -9Q7 -2 1 0" />
+              ))}
+            </g>
+          ))}
+        </svg>
+      )}
       <span aria-hidden="true">{rank ?? '—'}</span>
     </span>
   );
@@ -38,7 +42,7 @@ function formatBroadcastTime(minutes) {
   return `${hours}시간 ${remainingMinutes}분`;
 }
 
-export default function BroadcastDataRanking({ rankings, mode, onModeChange, selectedMemberId, onSelectMember }) {
+export default function BroadcastDataRanking({ previous, rankings, mode, onModeChange, selectedMemberId, onSelectMember }) {
   const penaltyItems = useMemo(() => buildPenaltyRankings(rankings?.peakViewers || []), [rankings]);
   const penaltyMode = mode === 'penalty';
   const items = penaltyMode ? penaltyItems : rankings?.[mode] || [];
@@ -46,50 +50,26 @@ export default function BroadcastDataRanking({ rankings, mode, onModeChange, sel
   const cumulativeMode = mode === 'cumulativeViewers';
   const broadcastTimeMode = mode === 'broadcastMinutes';
 
+  const accent = modes.find(([key]) => key === mode)?.[2];
   return (
-    <section className="rounded-[26px] border border-white/[0.07] bg-[#07111f] p-4 shadow-[0_22px_60px_rgba(0,0,0,0.22)] sm:p-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <section style={{ '--accent': accent }} data-mode={mode}>
+      <div data-toolbar="">
         <div>
-          <h2 className="text-2xl font-black tracking-tight text-white">이번 달 방송 순위</h2>
-          <p className="mt-2 text-sm font-bold text-white/45">멤버를 누르면 아래 달력이 해당 멤버 기준으로 바뀝니다.</p>
+          <h2>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+              <path d="M6 3h12v5a6 6 0 0 1-12 0ZM6 5H2q0 7 5 6m11-6h4q0 7-5 6m-5 3v6m-5 1h10" />
+            </svg>
+            {previous ? '지난 달' : '이번 달'} 방송 순위
+          </h2>
+          <p>멤버를 누르면 해당 멤버의 달력이 표시됩니다.</p>
         </div>
-        <div className="flex max-w-full flex-wrap rounded-2xl border border-white/[0.08] bg-black/25 p-1">
-          <button
-            type="button"
-            onClick={() => onModeChange('peakViewers')}
-            className={`rounded-xl px-4 py-2.5 text-sm font-black transition ${!donationMode && !cumulativeMode && !broadcastTimeMode && !penaltyMode ? 'bg-violet-300 text-[#0b0814] shadow-[0_8px_24px_rgba(196,181,253,0.18)]' : 'text-white/55 hover:text-white'}`}
-          >
-            최고 시청자 순위
-          </button>
-          <button
-            type="button"
-            onClick={() => onModeChange('cumulativeViewers')}
-            className={`rounded-xl px-4 py-2.5 text-sm font-black transition ${cumulativeMode ? 'bg-emerald-300 text-[#06110d] shadow-[0_8px_24px_rgba(110,231,183,0.18)]' : 'text-white/55 hover:text-white'}`}
-          >
-            누적 시청자 순위
-          </button>
-          <button
-            type="button"
-            onClick={() => onModeChange('broadcastMinutes')}
-            className={`rounded-xl px-4 py-2.5 text-sm font-black transition ${broadcastTimeMode ? 'bg-amber-300 text-[#160f03] shadow-[0_8px_24px_rgba(252,211,77,0.18)]' : 'text-white/55 hover:text-white'}`}
-          >
-            방송시간 순위
-          </button>
-          <button
-            type="button"
-            onClick={() => onModeChange('donations')}
-            className={`rounded-xl px-4 py-2.5 text-sm font-black transition ${donationMode ? 'bg-cyan-300 text-[#06111a] shadow-[0_8px_24px_rgba(103,232,249,0.18)]' : 'text-white/55 hover:text-white'}`}
-          >
-            별풍선 순위
-          </button>
-          <button
-            type="button"
-            onClick={() => onModeChange('penalty')}
-            aria-pressed={penaltyMode}
-            className={`rounded-xl px-4 py-2.5 text-sm font-black transition ${penaltyMode ? 'bg-rose-300 text-[#1c0c12] shadow-[0_8px_24px_rgba(253,164,175,0.18)]' : 'text-white/55 hover:text-white'}`}
-          >
-            벌칙점수 순위
-          </button>
+        <div role="group" aria-label="순위 기준">
+          {modes.map(([key, label, color]) => (
+            <button key={key} type="button" className="font-bold" style={{ '--accent': color }}
+              aria-pressed={mode === key} onClick={() => onModeChange(key)}>
+              {label}<span className="sr-only"> 순위</span>
+            </button>
+          ))}
         </div>
       </div>
 
@@ -102,11 +82,11 @@ export default function BroadcastDataRanking({ rankings, mode, onModeChange, sel
         </div>
       )}
 
-      <div className={`mt-5 grid gap-2.5 ${penaltyMode ? 'md:grid-cols-2 2xl:grid-cols-3' : 'md:grid-cols-2 xl:grid-cols-4'}`}>
+      <div data-ranks="">
         {items.map((member, index) => {
           const selected = member.id === selectedMemberId;
           const displayRank = penaltyMode ? member.penaltyRank : index + 1;
-          const metal = displayRank ? podiumStyles[displayRank - 1] : null;
+          const metal = displayRank ? metals[displayRank - 1] : null;
           const value = donationMode
             ? member.donations
             : cumulativeMode
@@ -120,17 +100,15 @@ export default function BroadcastDataRanking({ rankings, mode, onModeChange, sel
               key={member.id}
               aria-pressed={selected}
               onClick={() => onSelectMember(member.id)}
-              style={metal && !selected ? {
-                borderColor: `rgba(${metal.rgb}, 0.18)`,
-                background: `linear-gradient(115deg, rgba(${metal.rgb}, 0.09), rgba(${metal.rgb}, 0.025) 75%)`,
-              } : undefined}
-              className={`sou-data-rank group flex min-w-0 items-center gap-3 rounded-2xl border px-3 py-3 text-left transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300/60 ${selected ? 'border-cyan-200/[0.35] bg-cyan-300/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]' : 'border-white/[0.06] bg-white/[0.035] hover:-translate-y-0.5 hover:border-white/[0.15] hover:bg-white/[0.06]'}`}
+              data-metal={metal}
+              data-risk={penaltyMode && member.penaltyIsLowest || undefined}
+              className="sou-data-rank"
             >
-              <RankBadge index={index} rank={displayRank} />
-              <img src={member.image} alt="" className="h-10 w-10 shrink-0 rounded-full border border-white/[0.15] object-cover" />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-black text-white">{member.nickname}</span>
-                <span className={`mt-1 block truncate font-black ${penaltyMode ? 'text-base text-rose-100' : `text-xs ${donationMode ? 'text-cyan-200' : cumulativeMode ? 'text-emerald-200' : broadcastTimeMode ? 'text-amber-200' : 'text-violet-200'}`}`}>
+              <RankBadge rank={displayRank} metal={metal} />
+              <span data-avatar=""><img src={member.image} alt="" /></span>
+              <span data-result="">
+                <span>{member.nickname}</span>
+                <strong>
                   {penaltyMode
                     ? member.penaltyReady ? `${scoreFormat.format(member.penaltyScore)}점` : '집계 중'
                     : !member.monthlyReady
@@ -138,9 +116,10 @@ export default function BroadcastDataRanking({ rankings, mode, onModeChange, sel
                     : broadcastTimeMode
                       ? formatBroadcastTime(value)
                       : `${numberFormat.format(value)}${donationMode ? '개' : '명'}`}
-                </span>
-                {penaltyMode && member.penaltyReady && (
-                  <span className="mt-2 grid grid-cols-2 gap-x-2 gap-y-1 text-[11px] font-medium leading-relaxed text-white/55">
+                </strong>
+              </span>
+              {penaltyMode && member.penaltyReady && (
+                  <span className="mt-2 grid grid-cols-2 gap-x-2 gap-y-1 text-sm font-medium leading-relaxed text-slate-300">
                     {member.penaltyBreakdown.map((part) => (
                       <span key={part.key} className="min-w-0 break-keep">{part.label} <span className="font-bold text-rose-100/80">{scoreFormat.format(part.score)}</span></span>
                     ))}
@@ -149,7 +128,6 @@ export default function BroadcastDataRanking({ rankings, mode, onModeChange, sel
                 {penaltyMode && member.penaltyIsLowest && (
                   <span className="mt-2 inline-flex rounded-md bg-rose-300/10 px-2 py-0.5 text-[11px] font-bold text-rose-200">{member.penaltyLowestTied ? '공동 벌칙위기' : '벌칙위기'}</span>
                 )}
-              </span>
             </button>
           );
         })}
