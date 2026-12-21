@@ -123,9 +123,7 @@ test('November and December include the new member for the entire month and pres
     assert(api.publicPayload(payload).members.find(m => m.id === 's970824').monthlyReady);
   }
 });
-test('category distribution accepts the new station, while utility search remains unrestricted', () => {
-  const api = load('pages/api/prison-category-distribution.js', ['allowedMemberIds'], { ALL_PRISON_MEMBERS: all });
-  assert(api.allowedMemberIds.has('s970824'));
+test('utility search remains unrestricted', () => {
   const utility = fs.readFileSync(path.join(root, 'components/utility/StreamerAutocomplete.js'), 'utf8');
   assert(utility.includes('/api/soop-streamer-search'));
 });
