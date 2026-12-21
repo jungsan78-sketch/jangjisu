@@ -102,6 +102,16 @@ export default function BroadcastCategoryDistribution({ member, payload, loading
         </h2>
         {payload?.monthLabel && <span>{payload.monthLabel}</span>}
       </header>
+      {!loading && payload?.cachedAt > 0 && (
+        <div className={`mt-3 text-right text-sm font-semibold ${payload.stale ? 'text-amber-200' : 'text-slate-300'}`}>
+          {payload.stale && '갱신 지연 · 이전 캐시를 표시하고 있습니다. '}
+          마지막 갱신 <time dateTime={new Date(payload.cachedAt).toISOString()}>
+            {new Date(payload.cachedAt).toLocaleString('ko-KR', {
+              timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false,
+            })} (한국시간)
+          </time>
+        </div>
+      )}
       {loading ? (
         <p role="status">카테고리 분포를 불러오는 중입니다.</p>
       ) : !items.length ? (
@@ -128,7 +138,7 @@ export default function BroadcastCategoryDistribution({ member, payload, loading
         </details>
       ) : null}
 
-      {payload?.stale ? <p className="mt-4 text-right text-sm font-medium text-amber-200/80">이전 캐시를 표시하고 있습니다.</p> : null}
+      {payload?.stale && !payload?.cachedAt ? <p className="mt-4 text-right text-sm font-medium text-amber-200/80">이전 캐시를 표시하고 있습니다.</p> : null}
     </section>
   );
 }
