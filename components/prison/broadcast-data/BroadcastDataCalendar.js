@@ -78,6 +78,7 @@ export default function BroadcastDataCalendar({ monthKey, member, verifying, rep
   if (!member) return null;
   const cells = calendarCells(monthKey, member.days, replayPayload?.items);
   const highs = monthlyHighs(cells);
+  const todayKst = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
   const settled = !verifying && !replayLoading && member.monthlyReady !== false;
   const isBest = (key, value) => settled && highs[key] > 0 && Number(value) === highs[key];
 
@@ -107,6 +108,7 @@ export default function BroadcastDataCalendar({ monthKey, member, verifying, rep
           ))}
           {cells.map((cell, index) => {
             if (!cell) return <div key={`blank-${index}`} data-blank="" />;
+            const future = `${monthKey}-${String(cell.day).padStart(2, '0')}` > todayKst;
             const previewKey = `${member.id}:${monthKey}:${cell.day}`;
             const data = cell.data;
             const replays = cell.replays || [];
@@ -125,7 +127,7 @@ export default function BroadcastDataCalendar({ monthKey, member, verifying, rep
                     <Metric label="최고 시청자" metricKey="peakViewers" value={data?.peakViewers} suffix="명" pending={verifying && !data?.peakViewers} best={isBest('peakViewers', data?.peakViewers)} />
                     <Metric label="방송시간" metricKey="broadcastMinutes" displayValue={formatBroadcastTime(dailyBroadcastMinutes)} best={isBest('broadcastMinutes', dailyBroadcastMinutes)} />
                   </div>
-                ) : <div data-empty="">기록 없음</div>}
+                ) : future ? null : <div data-empty="">기록 없음</div>}
               </article>
             );
           })}
