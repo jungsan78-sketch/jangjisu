@@ -48,10 +48,6 @@ class MyDocument extends Document {
                 html.sou-prison-prepaint main {
                   width: 100% !important;
                 }
-                video[src="/hero.mp4"],
-                img[src="/jangjisu-prison-hero.png"] {
-                  display: none !important;
-                }
                 @media (prefers-reduced-motion: no-preference) {
                   html.sou-main-prepaint #schedule *,
                   html.sou-prison-prepaint #schedule *,

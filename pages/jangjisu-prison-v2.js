@@ -15,9 +15,6 @@ export default function JangjisuPrisonV2Page() {
         <link rel="apple-touch-icon" href={PRISON_FAVICON} />
       </Head>
       <style jsx global>{`
-        body:has(img[src="/jangjisu-prison-hero.png"]) section#members:not(.sou-member-live-section) {
-          display: none !important;
-        }
         @media (min-width: 1280px) {
           .sou-prison-page aside > a[href="#top"] {
             height: 210px !important;

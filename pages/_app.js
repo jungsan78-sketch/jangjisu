@@ -3,7 +3,6 @@ import '../styles/sidebar-logo.css';
 import '../styles/theme-soft-background.css';
 import { useRouter } from 'next/router';
 import Head from 'next/head';
-import { Analytics } from '@vercel/analytics/next';
 import PrisonLiveStatusHydrator from '../components/PrisonLiveStatusHydrator';
 import CalendarYoutubeUiHydrator from '../components/CalendarYoutubeUiHydrator';
 import PrisonMemberLiveGrid from '../components/PrisonMemberLiveGrid';
@@ -73,7 +72,6 @@ export default function App({ Component, pageProps }) {
       <PrisonLiveStatusHydrator />
       {hasYoutube && <CalendarYoutubeUiHydrator />}
       <PrisonMemberLiveGrid />
-      <Analytics />
     </>
   );
 }
