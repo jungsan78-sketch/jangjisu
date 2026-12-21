@@ -1,9 +1,9 @@
+import { YOUTUBE_RETENTION_SECONDS, collectYoutubeOnce, recentUploads } from '../../lib/youtubeCachePolicy';
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { fetchPrisonYoutubePayload, isPrisonYoutubeUsable } from '../../lib/youtube-data';
 import { filterPrisonYoutubePayload } from '../../lib/activePrisonMembers';
 
 const CACHE_KEY = 'youtube:prison:v4';
-const TTL_SECONDS = 60 * 60 * 6;
 const RUNTIME_MARKER = 'test2-prison-youtube-kv-cache-20260906-6';
 
 async function getCacheBinding() {
@@ -34,7 +34,7 @@ function getRecentUploadsByMember(items = [], limit = 5) {
 }
 
 function getResponsePayload(payload, latestOnly) {
-  payload = filterPrisonYoutubePayload(payload);
+  payload = filterPrisonYoutubePayload(recentUploads(payload));
   if (!latestOnly) return payload;
   const memberRecent = {
     videos: getRecentUploadsByMember(payload?.videos),
@@ -67,7 +67,7 @@ async function readCachedPayload(cache) {
 async function writeCachedPayload(cache, payload) {
   if (!isKvNamespace(cache) || !isPrisonYoutubeUsable(payload)) return false;
   try {
-    await cache.put(CACHE_KEY, JSON.stringify({ ...payload, cachedAt: new Date().toISOString() }), { expirationTtl: TTL_SECONDS });
+    await cache.put(CACHE_KEY, JSON.stringify({ ...payload, cachedAt: new Date().toISOString() }), { expirationTtl: YOUTUBE_RETENTION_SECONDS });
     return true;
   } catch {
     return false;
@@ -88,7 +88,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const live = await fetchPrisonYoutubePayload({ debug });
+    const live = await collectYoutubeOnce(CACHE_KEY + (debug ? ':debug' : ''), () => fetchPrisonYoutubePayload({ debug }));
     const writeOk = await writeCachedPayload(cache, live);
 
     if (isPrisonYoutubeUsable(live)) {

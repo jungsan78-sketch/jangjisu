@@ -63,6 +63,7 @@ function loadCachedHandler({ cached, live, api }) {
     fetchPrisonYoutubePayload: async () => { calls.fetches += 1; return live; },
     isPrisonYoutubeUsable: api.isPrisonYoutubeUsable, filterPrisonYoutubePayload: filterCtx.filter,
   });
+  vm.runInContext(strip(read('lib/youtubeCachePolicy.js')), ctx);
   vm.runInContext(strip(read('pages/api/prison-youtube-cached.js')).replace('default async function', 'async function') + '\n globalThis.run = handler;', ctx);
   const res = { setHeader() {}, status(code) { this.code = code; return this; }, json(payload) { this.payload = payload; return this; } };
   return { calls, run: async (query = {}) => { await ctx.run({ query }, res); return res.payload; } };

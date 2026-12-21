@@ -281,31 +281,23 @@ function hydrateUi() {
 export default function CalendarYoutubeUiHydrator() {
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
-    let disposed = false;
-
-    const run = () => {
-      if (!disposed) hydrateUi();
+    let frame;
+    const schedule = () => {
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(hydrateUi);
     };
 
-    run();
-    [120, 350, 800, 1500, 2600].forEach((delay) => window.setTimeout(run, delay));
-
-    const interval = window.setInterval(run, 1200);
-    const clickHandler = (event) => {
-      if (event.target?.closest?.('#youtube, #recent-youtube')) {
-        [0, 120, 360].forEach((delay) => window.setTimeout(run, delay));
-      }
-    };
-    const youtubeLoadedHandler = () => window.setTimeout(run, 80);
-
-    document.addEventListener('click', clickHandler, true);
-    window.addEventListener('sou-youtube-loaded', youtubeLoadedHandler);
-
+    const observer = new MutationObserver(schedule);
+    const root = document.getElementById('__next');
+    if (root) observer.observe(root, { childList: true, subtree: true });
+    schedule();
+    window.addEventListener('resize', schedule);
+    window.addEventListener('sou-youtube-loaded', schedule);
     return () => {
-      disposed = true;
-      window.clearInterval(interval);
-      document.removeEventListener('click', clickHandler, true);
-      window.removeEventListener('sou-youtube-loaded', youtubeLoadedHandler);
+      observer.disconnect();
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener('resize', schedule);
+      window.removeEventListener('sou-youtube-loaded', schedule);
     };
   }, []);
 

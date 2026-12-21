@@ -1,8 +1,8 @@
+import { YOUTUBE_RETENTION_SECONDS, collectYoutubeOnce } from '../../lib/youtubeCachePolicy';
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { fetchMainYoutubePayload, isMainYoutubeUsable } from '../../lib/youtube-data';
 
 const CACHE_KEY = 'youtube:main:v1';
-const TTL_SECONDS = 60 * 60;
 const RUNTIME_MARKER = 'test2-youtube-kv-cache-20260427-2';
 
 async function getCacheBinding() {
@@ -38,7 +38,7 @@ async function readCachedPayload(cache) {
 async function writeCachedPayload(cache, payload) {
   if (!isKvNamespace(cache) || !isMainYoutubeUsable(payload)) return false;
   try {
-    await cache.put(CACHE_KEY, JSON.stringify({ ...payload, cachedAt: new Date().toISOString() }), { expirationTtl: TTL_SECONDS });
+    await cache.put(CACHE_KEY, JSON.stringify({ ...payload, cachedAt: new Date().toISOString() }), { expirationTtl: YOUTUBE_RETENTION_SECONDS });
     return true;
   } catch {
     return false;
@@ -58,7 +58,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const live = await fetchMainYoutubePayload({ debug });
+    const live = await collectYoutubeOnce(CACHE_KEY + (debug ? ':debug' : ''), () => fetchMainYoutubePayload({ debug }));
     const writeOk = await writeCachedPayload(cache, live);
 
     if (isMainYoutubeUsable(live)) {

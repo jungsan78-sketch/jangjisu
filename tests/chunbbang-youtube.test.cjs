@@ -93,6 +93,7 @@ test('latest view keeps one upload per member and five in memberRecent without s
     isPrisonYoutubeUsable: api.isPrisonYoutubeUsable,
     filterPrisonYoutubePayload: filterContext.filter,
   });
+  vm.runInContext(strip(read('lib/youtubeCachePolicy.js')), ctx);
   vm.runInContext(strip(read('pages/api/prison-youtube-cached.js')).replace('default async function', 'async function') + '\nglobalThis.run = handler;', ctx);
   const res = { setHeader() {}, status() { return this; }, json(value) { this.payload = value; } };
   await ctx.run({ query: { view: 'latest' } }, res);

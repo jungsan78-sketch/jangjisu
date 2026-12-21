@@ -1,22 +1,12 @@
 import '../styles/globals.css';
 import '../styles/sidebar-logo.css';
 import '../styles/theme-soft-background.css';
+import { useRouter } from 'next/router';
 import Head from 'next/head';
 import { Analytics } from '@vercel/analytics/next';
 import PrisonLiveStatusHydrator from '../components/PrisonLiveStatusHydrator';
 import CalendarYoutubeUiHydrator from '../components/CalendarYoutubeUiHydrator';
 import PrisonMemberLiveGrid from '../components/PrisonMemberLiveGrid';
-
-const SCHEDULE_POLLING_INTERVAL_MS = 30 * 60 * 1000;
-
-if (typeof window !== 'undefined' && !window.__SOU_SCHEDULE_POLLING_PATCHED__) {
-  window.__SOU_SCHEDULE_POLLING_PATCHED__ = true;
-  const originalSetInterval = window.setInterval.bind(window);
-  window.setInterval = (handler, timeout, ...args) => {
-    const nextTimeout = Number(timeout) === 60 * 1000 ? SCHEDULE_POLLING_INTERVAL_MS : timeout;
-    return originalSetInterval(handler, nextTimeout, ...args);
-  };
-}
 
 function PrisonWideLayoutOverride() {
   return (
@@ -69,6 +59,8 @@ function PrisonWideLayoutOverride() {
 }
 
 export default function App({ Component, pageProps }) {
+  const { pathname } = useRouter();
+  const hasYoutube = ['/', '/jangjisu-prison', '/jangjisu-prison-v2'].includes(pathname);
   return (
     <>
       <Head>
@@ -79,7 +71,7 @@ export default function App({ Component, pageProps }) {
       <Component {...pageProps} />
       <PrisonWideLayoutOverride />
       <PrisonLiveStatusHydrator />
-      <CalendarYoutubeUiHydrator />
+      {hasYoutube && <CalendarYoutubeUiHydrator />}
       <PrisonMemberLiveGrid />
       <Analytics />
     </>

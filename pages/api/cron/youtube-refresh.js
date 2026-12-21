@@ -1,12 +1,10 @@
+import { YOUTUBE_RETENTION_SECONDS, collectYoutubeOnce } from '../../../lib/youtubeCachePolicy';
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { buildShortsHallOfFame, fetchMainYoutubePayload, fetchPrisonYoutubePayload, getRuntimeEnvValue, isMainYoutubeUsable, isPrisonYoutubeUsable } from '../../../lib/youtube-data';
 
 const MAIN_KEY = 'youtube:main:v1';
 const PRISON_KEY = 'youtube:prison:v4';
 const SHORTS_HALL_KEY = 'youtube:shorts-hall:v4';
-const MAIN_TTL_SECONDS = 60 * 60 * 6;
-const PRISON_TTL_SECONDS = 60 * 60 * 6;
-const SHORTS_HALL_TTL_SECONDS = 60 * 60 * 6;
 const RUNTIME_MARKER = 'test2-youtube-cron-kv-20260906-5';
 
 async function getCacheBinding() {
@@ -87,14 +85,14 @@ export default async function handler(req, res) {
   ]);
 
   try {
-    const main = await fetchMainYoutubePayload({ debug: false });
+    const main = await collectYoutubeOnce(MAIN_KEY, () => fetchMainYoutubePayload({ debug: false }));
     result.main.videos = main.videos?.length || 0;
     result.main.shorts = main.shorts?.length || 0;
     result.main.full = main.full?.length || 0;
     result.main.error = main.error || '';
     if (isMainYoutubeUsable(main)) {
       mainPayload = main;
-      result.main.ok = await setJsonCache(cache, MAIN_KEY, { ...main, cachedAt: result.refreshedAt }, MAIN_TTL_SECONDS);
+      result.main.ok = await setJsonCache(cache, MAIN_KEY, { ...main, cachedAt: result.refreshedAt }, YOUTUBE_RETENTION_SECONDS);
     } else {
       result.main.skipped = 'empty-or-unavailable';
     }
@@ -103,7 +101,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const prison = await fetchPrisonYoutubePayload({ debug: false });
+    const prison = await collectYoutubeOnce(PRISON_KEY, () => fetchPrisonYoutubePayload({ debug: false }));
     result.prison.videos = prison.videos?.length || 0;
     result.prison.shorts = prison.shorts?.length || 0;
     result.prison.sourceComplete = prison.sourceComplete;
@@ -112,7 +110,7 @@ export default async function handler(req, res) {
     result.prison.error = prison.error || '';
     if (isPrisonYoutubeUsable(prison)) {
       prisonPayload = prison;
-      result.prison.ok = await setJsonCache(cache, PRISON_KEY, { ...prison, cachedAt: result.refreshedAt }, PRISON_TTL_SECONDS);
+      result.prison.ok = await setJsonCache(cache, PRISON_KEY, { ...prison, cachedAt: result.refreshedAt }, YOUTUBE_RETENTION_SECONDS);
     } else {
       result.prison.skipped = prison.sourceComplete === false ? 'incomplete-source' : 'empty-or-unavailable';
     }
@@ -123,8 +121,8 @@ export default async function handler(req, res) {
   try {
     const hall = buildShortsHallOfFame(mainPayload || {}, prisonPayload || {});
     result.shortsHall.slots = Object.values(hall.slots || {}).filter(Boolean).length;
-    if (hall.ok) {
-      result.shortsHall.ok = await setJsonCache(cache, SHORTS_HALL_KEY, { ...hall, cachedAt: result.refreshedAt }, SHORTS_HALL_TTL_SECONDS);
+    if (hall.ok && result.main.ok && result.prison.ok) {
+      result.shortsHall.ok = await setJsonCache(cache, SHORTS_HALL_KEY, { ...hall, cachedAt: result.refreshedAt }, YOUTUBE_RETENTION_SECONDS);
     } else {
       result.shortsHall.skipped = 'empty-or-unavailable';
     }
@@ -135,4 +133,3 @@ export default async function handler(req, res) {
   result.ok = Boolean(result.main.ok || result.prison.ok || result.shortsHall.ok);
   return res.status(200).json(result);
 }
-

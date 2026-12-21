@@ -100,7 +100,7 @@ function LivePreviewCard({ preview }) {
   );
 }
 
-function useLiveSnapshot(enabled) {
+export function useLiveSnapshot(enabled) {
   const [payload, setPayload] = useState(null);
   const [failed, setFailed] = useState(false);
 
@@ -114,7 +114,7 @@ function useLiveSnapshot(enabled) {
         const json = res.ok ? await res.json() : null;
         if (!mounted) return;
         if (json?.statuses) setPayload(json);
-        setFailed(!json);
+        setFailed(!json?.statuses);
       } catch {
         if (!mounted) return;
         setFailed(true);

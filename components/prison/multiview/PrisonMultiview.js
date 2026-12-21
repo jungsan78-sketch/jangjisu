@@ -2,11 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ALL_PRISON_MEMBERS } from '../../../data/prisonMembers';
 import MultiviewStreamPicker from './MultiviewStreamPicker';
 import SoopEmbedTile from './SoopEmbedTile';
-import { startVisibleInterval } from '../../../lib/visibleInterval';
 
 const STORAGE_KEY = 'sou-prison-multiview-members-v2';
 const MAX_STREAMS = 4;
-const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
 const LAYOUTS = [
   { key: 'auto', label: '자동', icon: '▣' },
   { key: 'stack', label: '세로', icon: '▤' },
@@ -42,9 +40,9 @@ function getGridClass(layout, count) {
   return 'grid-cols-1 lg:grid-cols-2 lg:grid-rows-2';
 }
 
-export default function PrisonMultiview() {
-  const [statuses, setStatuses] = useState({});
-  const [loadState, setLoadState] = useState('loading');
+export default function PrisonMultiview({ snapshot }) {
+  const statuses = snapshot.payload?.statuses || {};
+  const loadState = snapshot.failed ? 'error' : snapshot.payload ? 'ready' : 'loading';
   const [selectedNames, setSelectedNames] = useState([]);
   const [layout, setLayout] = useState('auto');
   const [notice, setNotice] = useState('');
@@ -61,28 +59,6 @@ export default function PrisonMultiview() {
   useEffect(() => {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(selectedNames));
   }, [selectedNames]);
-
-  useEffect(() => {
-    let mounted = true;
-    async function loadLive() {
-      try {
-        const response = await fetch('/api/live-status?members=20260729');
-        if (!response.ok) throw new Error(`live status ${response.status}`);
-        const payload = await response.json();
-        if (!mounted) return;
-        setStatuses(payload?.statuses || {});
-        setLoadState('ready');
-      } catch {
-        if (mounted) setLoadState('error');
-      }
-    }
-    loadLive();
-    const stopPolling = startVisibleInterval(loadLive, REFRESH_INTERVAL_MS);
-    return () => {
-      mounted = false;
-      stopPolling();
-    };
-  }, []);
 
   const members = useMemo(() => sortMembers(ALL_PRISON_MEMBERS, statuses), [statuses]);
   const selectedMembers = useMemo(() => selectedNames.map((name) => ALL_PRISON_MEMBERS.find((member) => member.nickname === name)).filter(Boolean), [selectedNames]);
@@ -162,4 +138,3 @@ export default function PrisonMultiview() {
     </section>
   );
 }
-
