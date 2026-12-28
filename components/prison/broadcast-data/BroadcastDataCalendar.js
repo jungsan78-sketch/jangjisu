@@ -92,7 +92,7 @@ export default function BroadcastDataCalendar({ monthKey, member, verifying, rep
           <div className="min-w-0">
             <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
               <h2 className="truncate text-xl font-black text-white">{member.nickname} 방송 데이터</h2>
-              <span className="text-sm font-medium text-slate-300">(다시보기 제목에 마우스를 올리거나 누르면 목록이 나타납니다)</span>
+              <span className="text-sm font-medium text-slate-300">(다시보기 제목을 누르면 목록이 나타납니다)</span>
             </div>
           </div>
         </div>
@@ -101,7 +101,7 @@ export default function BroadcastDataCalendar({ monthKey, member, verifying, rep
         </div>
       </div>
 
-      <p className="mt-4 text-sm font-medium leading-relaxed text-slate-400">월간 최고는 선택한 멤버의 이 달 기록 기준이며, 공동 최고는 모두 표시합니다.</p>
+      <p className="sr-only">월간 최고는 선택한 멤버의 이 달 기록 기준이며, 공동 최고는 모두 표시합니다.</p>
       <div data-calendar="">
           {WEEKDAYS.map((weekday, index) => (
             <div key={weekday} data-week={index}>{weekday}</div>
