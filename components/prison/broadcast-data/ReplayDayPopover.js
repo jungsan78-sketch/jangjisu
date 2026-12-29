@@ -89,11 +89,9 @@ export default function ReplayDayPopover({ replays = [], active, previewKey, set
 
   return (
     <>
-      <span data-replay="">
-        <span>{firstReplay.title}</span>
-        {sortedReplays.length > 1 && <small>외 {sortedReplays.length - 1}개</small>}
-        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2">
-          <path d="m3 6 5 5 5-5" />
+      <span data-replay="" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+          <path d="M5 3.5a.75.75 0 0 1 1.14-.64l7 4.5a.76.76 0 0 1 0 1.28l-7 4.5A.75.75 0 0 1 5 12.5Z" />
         </svg>
       </span>
       <button

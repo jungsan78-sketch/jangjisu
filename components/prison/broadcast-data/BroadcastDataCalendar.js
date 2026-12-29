@@ -92,7 +92,7 @@ export default function BroadcastDataCalendar({ monthKey, member, verifying, rep
           <div className="min-w-0">
             <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
               <h2 className="truncate text-xl font-black text-white">{member.nickname} 방송 데이터</h2>
-              <span className="text-sm font-medium text-slate-300">(다시보기 제목을 누르면 목록이 나타납니다)</span>
+              <span className="text-sm font-medium text-slate-300">(재생 아이콘이 있는 날짜를 누르면 다시보기 목록이 열립니다)</span>
             </div>
           </div>
         </div>
