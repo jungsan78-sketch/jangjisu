@@ -36,13 +36,20 @@
   margin-left: auto;
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  cursor: pointer;
+  transition: background-color .15s, color .15s;
   border-radius: 50%;
   color: #90d8e2;
   background: #71d9eb16;
 }
-.calendar article:is(:hover, :focus-within) [data-replay] { color: #b2f5fc; background: #71d9eb30; }
+.calendar [data-replay]:is(:hover, :focus-visible, [aria-expanded=true]) {
+  color: #a4f5de;
+  background: #62e6be30;
+}
+.calendar [data-replay]:focus-visible { outline: 2px solid #74dbc7; outline-offset: 2px; }
 .calendar [data-stat] {
   display: flex;
   align-items: center;

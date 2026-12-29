@@ -53,11 +53,14 @@ export default function ReplayDayPopover({ replays = [], active, previewKey, set
         window.innerWidth - width - viewportPadding,
         Math.max(viewportPadding, rect.left + rect.width / 2 - width / 2),
       );
-      const placeAbove = rect.top > estimatedHeight + 18;
-      const top = placeAbove
-        ? rect.top - estimatedHeight - 10
-        : Math.min(window.innerHeight - estimatedHeight - viewportPadding, rect.bottom + 10);
-      setPosition({ left, top: Math.max(viewportPadding, top), width });
+      const above = rect.top - viewportPadding - 6;
+      const below = window.innerHeight - rect.bottom - viewportPadding - 6;
+      const placeAbove = below < estimatedHeight && above > below;
+      setPosition({
+        left, width,
+        ...(placeAbove ? { bottom: window.innerHeight - rect.top + 6 } : { top: rect.bottom + 6 }),
+        maxHeight: placeAbove ? above : below,
+      });
     };
 
     const outside = ({ target }) => {
@@ -89,12 +92,8 @@ export default function ReplayDayPopover({ replays = [], active, previewKey, set
 
   return (
     <>
-      <span data-replay="" aria-hidden="true">
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
-          <path d="M5 3.5a.75.75 0 0 1 1.14-.64l7 4.5a.76.76 0 0 1 0 1.28l-7 4.5A.75.75 0 0 1 5 12.5Z" />
-        </svg>
-      </span>
       <button
+        data-replay=""
         ref={anchorRef}
         type="button"
         aria-expanded={active}
@@ -106,8 +105,11 @@ export default function ReplayDayPopover({ replays = [], active, previewKey, set
           else openPreview();
           if (!e.detail) requestAnimationFrame(() => dialogRef.current?.querySelector('button')?.focus());
         }}
-        className={`absolute inset-0 z-20 cursor-pointer rounded-2xl bg-transparent transition duration-200 hover:bg-teal-300/[0.035] hover:shadow-[inset_0_0_0_1px_rgba(94,234,212,0.20),0_12px_30px_rgba(0,0,0,0.12)] focus:outline-none focus-visible:shadow-[inset_0_0_0_2px_rgba(165,243,252,0.58)] ${active ? 'bg-teal-300/[0.025] shadow-[inset_0_0_0_1px_rgba(94,234,212,0.25)]' : ''}`}
-      />
+      >
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+          <path d="M5 3.5a.75.75 0 0 1 1.14-.64l7 4.5a.76.76 0 0 1 0 1.28l-7 4.5A.75.75 0 0 1 5 12.5Z" />
+        </svg>
+      </button>
 
       {active && position && typeof document !== 'undefined' ? createPortal(
         <div
@@ -117,8 +119,8 @@ export default function ReplayDayPopover({ replays = [], active, previewKey, set
           onPointerEnter={clearCloseTimer}
           onFocus={clearCloseTimer}
           onPointerLeave={e => { if (e.pointerType === 'mouse') scheduleClose(); }}
-          className="fixed z-[400] overflow-hidden rounded-[20px] border border-teal-200/20 bg-[#07131f]/98 shadow-[0_26px_80px_rgba(0,0,0,0.65),0_0_34px_rgba(45,212,191,0.10)] backdrop-blur-xl"
-          style={{ left: position.left, top: position.top, width: position.width, maxHeight: 'calc(100vh - 24px)' }}
+          className="fixed z-[400] flex flex-col overflow-hidden rounded-[20px] border border-teal-200/20 bg-[#07131f]/98 shadow-[0_26px_80px_rgba(0,0,0,0.65),0_0_34px_rgba(45,212,191,0.10)] backdrop-blur-xl"
+          style={position}
         >
           <div className="flex items-center justify-between border-b border-white/[0.07] px-4 py-3">
             <div>
