@@ -1,5 +1,8 @@
+import styles from './Metrics.module.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+
+const mobileScreen = () => window.matchMedia('(max-width: 767px)').matches;
 
 function formatDuration(seconds) {
   const totalMinutes = Math.max(0, Math.floor(Number(seconds || 0) / 60));
@@ -45,6 +48,7 @@ export default function ReplayDayPopover({ replays = [], active, previewKey, set
     const updatePosition = () => {
       const anchor = anchorRef.current;
       if (!anchor) return;
+      if (mobileScreen()) { setPosition({ sheet: true }); return; }
       const rect = anchor.getBoundingClientRect();
       const viewportPadding = 12;
       const width = Math.min(560, window.innerWidth - viewportPadding * 2);
@@ -87,6 +91,16 @@ export default function ReplayDayPopover({ replays = [], active, previewKey, set
 
   useEffect(() => () => clearCloseTimer(), []);
 
+  const sheet = Boolean(position?.sheet);
+  const Panel = sheet ? 'dialog' : 'div';
+  useEffect(() => {
+    if (!active || !sheet) return;
+    const panel = dialogRef.current;
+    if (!panel) return;
+    panel.showModal();
+    return () => panel.close();
+  }, [active, sheet]);
+
   if (!sortedReplays.length) return null;
   const firstReplay = sortedReplays[0];
 
@@ -98,8 +112,8 @@ export default function ReplayDayPopover({ replays = [], active, previewKey, set
         type="button"
         aria-expanded={active}
         aria-label={`${firstReplay.title}${sortedReplays.length > 1 ? ` 외 ${sortedReplays.length - 1}개` : ''} 다시보기 목록 열기`}
-        onPointerEnter={e => { if (e.pointerType === 'mouse') openPreview(); }}
-        onPointerLeave={e => { if (e.pointerType === 'mouse') scheduleClose(); }}
+        onPointerEnter={e => { if (e.pointerType === 'mouse' && !mobileScreen()) openPreview(); }}
+        onPointerLeave={e => { if (e.pointerType === 'mouse' && !mobileScreen()) scheduleClose(); }}
         onClick={e => {
           if (active && e.nativeEvent.pointerType === 'touch') closePreview();
           else openPreview();
@@ -112,15 +126,18 @@ export default function ReplayDayPopover({ replays = [], active, previewKey, set
       </button>
 
       {active && position && typeof document !== 'undefined' ? createPortal(
-        <div
+        <Panel
           ref={dialogRef}
+          onClick={sheet ? e => {
+            if (e.target === e.currentTarget && e.clientY < e.currentTarget.getBoundingClientRect().top) closePreview();
+          } : undefined}
           role="dialog"
           aria-label="해당 날짜 다시보기 목록"
           onPointerEnter={clearCloseTimer}
           onFocus={clearCloseTimer}
-          onPointerLeave={e => { if (e.pointerType === 'mouse') scheduleClose(); }}
-          className="fixed z-[400] flex flex-col overflow-hidden rounded-[20px] border border-teal-200/20 bg-[#07131f]/98 shadow-[0_26px_80px_rgba(0,0,0,0.65),0_0_34px_rgba(45,212,191,0.10)] backdrop-blur-xl"
-          style={position}
+          onPointerLeave={e => { if (e.pointerType === 'mouse' && !mobileScreen()) scheduleClose(); }}
+          className={`${sheet ? styles.sheet : ''} fixed z-[400] flex flex-col overflow-hidden rounded-[20px] border border-teal-200/20 bg-[#07131f]/98 shadow-[0_26px_80px_rgba(0,0,0,0.65),0_0_34px_rgba(45,212,191,0.10)] backdrop-blur-xl`}
+          style={sheet ? undefined : position}
         >
           <div className="flex items-center justify-between border-b border-white/[0.07] px-4 py-3">
             <div>
@@ -150,7 +167,7 @@ export default function ReplayDayPopover({ replays = [], active, previewKey, set
               </a>
             ))}
           </div>
-        </div>,
+        </Panel>,
         document.body,
       ) : null}
     </>
