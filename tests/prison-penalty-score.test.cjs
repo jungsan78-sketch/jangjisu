@@ -17,7 +17,7 @@ const m = (id, values, extra = {}) => ({
 
 test('four metrics have the approved priority and weights totaling 100', () => {
   assert.deepEqual(Array.from(api.PENALTY_METRICS, ({ key, weight }) => [key, weight]), [
-    ['peakViewers', 40], ['donations', 30], ['broadcastMinutes', 15], ['cumulativeViewers', 15],
+    ['peakViewers', 40], ['donations', 30], ['broadcastMinutes', 10], ['cumulativeViewers', 20],
   ]);
   assert.equal(api.PENALTY_MAX_SCORE, 100);
 });
@@ -38,7 +38,7 @@ test('large raw donation values cannot dominate the other three metrics', () => 
 });
 
 test('winning only the higher-weight metric earns more points', () => {
-  for (const [index, expected] of [[0, 40], [3, 30], [2, 15], [1, 15]]) {
+  for (const [index, expected] of [[0, 40], [3, 30], [2, 10], [1, 20]]) {
     const winner = [0, 0, 0, 0];
     winner[index] = 2;
     const result = score([m('a', winner), m('b', [1, 1, 1, 1])]);
@@ -55,7 +55,7 @@ test('identical metric values receive identical average-rank points', () => {
 });
 
 test('ties in total score share competition rank without arbitrary tie-breaking', () => {
-  const result = score([m('a', [3, 3, 3, 3]), m('b', [1, 2, 1, 1]), m('c', [1, 1, 2, 1])]);
+  const result = score([m('a', [3, 3, 3, 3]), m('b', [1, 2, 2, 1]), m('c', [1, 1, 1, 2])]);
   assert.deepEqual(Array.from(result, p => p.penaltyRank), [1, 2, 2]);
   assert(result[1].penaltyIsLowest && result[2].penaltyIsLowest);
   assert(result[1].penaltyLowestTied && result[2].penaltyLowestTied);
@@ -67,7 +67,7 @@ test('all members tied receive 50 and no singled-out penalty target', () => {
 });
 
 test('equal totals with different metric ranks remain genuine ties', () => {
-  const result = score([m('a', [2, 1, 3, 2]), m('b', [2, 3, 1, 2]), m('c', [2, 2, 2, 2]), m('d', [0, 0, 0, 0])]);
+  const result = score([m('a', [2, 1, 1, 3]), m('b', [2, 3, 3, 1]), m('c', [2, 2, 2, 2]), m('d', [0, 0, 0, 0])]);
   assert(result.slice(0, 3).every(p => p.penaltyScore === 200 / 3 && p.penaltyRank === 1));
   assert.equal(result[3].penaltyRank, 4);
 });
@@ -146,7 +146,7 @@ test('UI adds the fifth button last, renders breakdowns, and preserves all four 
     assert.equal($('.sou-data-rank').length, 3);
     assert.equal($('.sou-data-rank[aria-pressed=true]').length, 1);
     if (mode === 'penalty') {
-      assert($('section').text().includes('최고 시청자 40점 · 별풍선 30점 · 방송시간 15점 · 누적 시청자 15점 · 총 100점 만점'));
+      assert($('section').text().includes('최고 시청자 40점 · 별풍선 30점 · 방송시간 10점 · 누적 시청자 20점 · 총 100점 만점'));
       assert(html.includes('100.00점') && html.includes('0.00점'));
       assert(html.includes('집계 중') && html.includes('벌칙위기'));
       assert(!html.includes('현재 최하위') && !html.includes('공동 최하위'));
@@ -179,18 +179,18 @@ test('joint lowest scores display the agreed shared risk wording', async () => {
   const { renderToStaticMarkup } = require('react-dom/server');
   const { load } = require('cheerio');
   const Component = await loadComponent();
-  const members = [m('a', [3, 3, 3, 3]), m('b', [1, 2, 1, 1]), m('c', [1, 1, 2, 1])];
+  const members = [m('a', [3, 3, 3, 3]), m('b', [1, 2, 2, 1]), m('c', [1, 1, 1, 2])];
   const html = renderToStaticMarkup(React.createElement(Component, { rankings: { peakViewers: members }, mode: 'penalty', onModeChange() {}, onSelectMember() {} }));
   const $ = load(html);
   assert.equal($('.sou-data-rank span').filter((_i, el) => $(el).text() === '공동 벌칙위기').length, 2);
   assert(!html.includes('현재 최하위') && !html.includes('공동 최하위'));
 });
 
-test('equal 15-point metrics remain symmetric without rounding weights or totals', () => {
+test('cumulative viewers outweigh duration', () => {
   const result = score([m('time', [5, 10, 20, 5]), m('viewers', [5, 20, 10, 5])]);
-  assert(result.every(member => member.penaltyScore === 50 && member.penaltyRank === 1));
+  assert.deepEqual(Array.from(result, m => [m.id, m.penaltyScore]), [['viewers', 55], ['time', 45]]);
   const time = result.find(member => member.id === 'time');
-  assert.equal(time.penaltyBreakdown.find(part => part.key === 'broadcastMinutes').score, 15);
+  assert.equal(time.penaltyBreakdown.find(part => part.key === 'broadcastMinutes').score, 10);
   assert.equal(time.penaltyBreakdown.find(part => part.key === 'cumulativeViewers').score, 0);
   assert.deepEqual(Array.from(time.penaltyBreakdown, part => part.key), ['peakViewers', 'donations', 'broadcastMinutes', 'cumulativeViewers']);
 });

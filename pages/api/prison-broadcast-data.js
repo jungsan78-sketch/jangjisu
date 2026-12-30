@@ -332,6 +332,20 @@ export default async function handler(req, res) {
   }
 
   try {
+    if (req.query.view === 'awards') {
+      const { record } = await readBroadcastDataCache(cacheKey(monthInfo));
+      res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300');
+      if (record?.payload?.monthKey !== monthInfo.monthKey) return res.status(200).json({ entries: [] });
+      const snapshot = record.payload;
+      const { members, rankings } = withRankings(applyPrisonBroadcastDataOverrides(publicPayload(snapshot)));
+      const entries = rankings.peakViewers.map((entry) => {
+        const member = members.find(m => m.id === entry.id);
+        const days = snapshot.verifiedAtByMember?.[entry.id]
+          ? member.days.filter(day => day.broadcastMinutes > 0 || day.peakViewers > 0).length : null;
+        return { ...entry, days };
+      });
+      return res.status(200).json({ entries, cachedAt: record.cachedAt });
+    }
     // Home is read-only: a cache miss must never trigger a provider refresh.
     if (req.query.view === 'podium') {
       const { record } = await readBroadcastDataCache(cacheKey(monthInfo));
