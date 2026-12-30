@@ -1,3 +1,17 @@
+@font-face {
+  font-family: "Awards Title";
+  src: url("/AwardsTitleBold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+.deck section[data-index="0"] h1,
+.deck section[data-index="1"] h1 {
+  font-family: "Awards Title", Pretendard, sans-serif;
+  font-weight: 700;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+
 .stage {
   position:fixed; inset:0; z-index:100; background:#110904; color:#fff9ec;
   text-align:center; word-break:keep-all; display:grid; place-items:center;
