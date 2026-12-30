@@ -25,7 +25,7 @@
 .people,.crew { display:flex; flex-wrap:wrap; justify-content:center; gap:2vw; margin:24px auto; }
 .person { display:flex; flex-direction:column; align-items:center; gap:9px; min-width:25%; }
 .person img,.crew img { width:clamp(62px,14vw,18dvh); aspect-ratio:1; border-radius:50%; object-fit:cover; box-shadow:0 0 0 3px #ffffff14,0 18px 50px #0006; margin-bottom:14px; }
-.people .person:first-child img { box-shadow:0 0 0 3px var(--accent),0 8px 60px color-mix(in srgb,var(--accent) 24%,transparent); }
+.people .person[data-place="1"] img { box-shadow:0 0 0 3px #ffda86,0 8px 55px #ffc65e44; }
 .person strong { font-size:clamp(19px,2.4vw,40px); }
 .person span { color:#cad1de; font-size:clamp(12px,1.4vw,20px); }
 .deck b { display:block; color:var(--accent); font-size:clamp(16px,2vw,34px); font-variant-numeric:tabular-nums; }
@@ -64,4 +64,23 @@
 @media(prefers-reduced-motion:reduce) {
   .deck { scroll-behavior:auto; }
   .deck section[data-active=true]>div,.deck section[data-active=true] .person { animation:none; }
+}
+.person[data-place="1"] { position:relative; }
+.person[data-place="1"]::before { content:"♛"; position:absolute; top:-22px; color:#ffda86; font-size:24px; text-shadow:0 1px 5px #201200; }
+.person[data-place="2"] img { box-shadow:0 0 0 3px #c6d2e2; }
+.person[data-place="3"] img { box-shadow:0 0 0 3px #cb8960; }
+.deck section[data-reveal=true] { background:radial-gradient(ellipse at top,#612332,#120d19 76%); }
+.deck .count { font-size:clamp(42px,7vh,78px); }
+.endLogo { width:min(110px,14vh); margin:auto; }
+@media(min-width:701px) {
+  .deck [data-mvp=true] .people:has(> :nth-child(3):last-child[data-place="3"]) [data-place="2"] { order:-1; }
+  .deck [data-mvp=true] [data-place="1"] img { width:min(16vw,18dvh); }
+}
+@media(max-width:700px) {
+  .person[data-place="1"]::before { left:16px; top:-15px; font-size:18px; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .deck [data-active=true] .crew img,.deck [data-active=true] .count { animation:rise .6s backwards; }
+  .deck [data-active=true] .endLogo { animation:rise .8s 1.2s backwards; }
+  .deck [data-mvp=true] [data-place="1"] { background:radial-gradient(circle,#ffdf9755 1px,transparent 2px) center/54px 77px; animation-duration:1s; }
 }
