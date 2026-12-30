@@ -1,9 +1,9 @@
 .list { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:3vh; }
-.list a { position:relative; width:calc(20% - 10px); text-align:left; padding-bottom:16px; overflow:hidden; border-radius:16px; background:#ffffff08; transition:background .2s; }
-.list a:hover { background:#ffffff14; }
+.list a { position:relative; width:calc(20% - 10px); text-align:left; padding-bottom:16px; overflow:hidden; border-radius:12px; box-shadow:0 0 0 1px #f4c47560,0 8px 24px #0005; background:#1a1009ea; transition:background .2s; }
+.list a:hover { background:#412914; }
 .thumb { width:100%; aspect-ratio:16/9; object-fit:cover; }
-.list span { position:absolute; top:8px; left:8px; background:#080b12da; border-radius:14px; padding:4px 10px; font-weight:800; color:#ffe5aa; }
-.list div { display:flex; gap:6px; align-items:center; margin:12px; font-size:13px; color:#d2ddea; }
+.list span { position:absolute; top:8px; left:8px; background:#130a02ef; box-shadow:inset 0 0 0 1px #dca553; border-radius:7px; padding:4px 10px; font-weight:800; color:#ffe5aa; }
+.list div { display:flex; gap:6px; align-items:center; margin:12px; font-size:13px; color:#e9d8ba; }
 .list div img { width:25px; height:25px; border-radius:50%; }
 .list strong { margin:0 12px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; line-height:1.4; height:2.8em; overflow:hidden; overflow-wrap:anywhere; }
 .list a b { margin:8px 12px 0; font-size:clamp(18px,2vw,28px); }

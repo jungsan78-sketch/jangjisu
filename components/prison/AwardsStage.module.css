@@ -1,0 +1,28 @@
+.stage {
+  position:absolute; inset:0; overflow:hidden; pointer-events:none;
+  background:radial-gradient(ellipse at 50% -12%,#70411e 0%,#2b160b 32%,transparent 68%),linear-gradient(#120a05,#0b0705 58%,#211005);
+  transition:filter .65s;
+}
+.beams,.dust,.arc { position:absolute; inset:0; width:100%; height:100%; }
+.beams::before,.beams::after {
+  content:""; position:absolute; width:54%; height:90%; top:-4%; left:0;
+  background:radial-gradient(ellipse at 41% 3%,#fffad7 0%,#ffb34580 3%,transparent 20%),
+    conic-gradient(from 126deg at 41% 0%, transparent, #fbb55335 14deg, #ffedb948 19deg, #ffa83518 24deg, #ffcf754d 31deg, transparent 45deg);
+  mask-image:linear-gradient(black,transparent 85%); filter:blur(6px);
+}
+.beams::after { left:auto; right:0; transform:scaleX(-1); }
+.arc { top:auto; height:34%; filter:drop-shadow(0 0 5px #ff9f22) drop-shadow(0 0 17px #d9720d); }
+.stage i { position:absolute; width:7vw; height:7vw; translate:-50% -50%; background:radial-gradient(closest-side,#fff 1%,#ffdf80 5%,#ffa01e65 20%,transparent); }
+.stage i::before,.stage i::after { position:absolute; content:""; inset:49% 10%; background:linear-gradient(90deg,transparent,#fff7bf,transparent); }
+.stage i::after { transform:rotate(90deg); }
+.heading { display:flex; justify-content:center; align-items:center; gap:.28em; color:#f7cd83; }
+.heading span { background:linear-gradient(#fffbe4 15%,#ffe3a9 55%,#edb864 88%); background-clip:text; color:transparent; filter:drop-shadow(0 3px 2px #100500); }
+.laurel { width:.48em; height:1em; flex:none; }
+.tower { width:min(360px,55vw,32dvh); margin:1.6dvh auto 0; overflow:visible; filter:drop-shadow(0 0 9px #ffb73780); background:radial-gradient(ellipse,#ffae4570,transparent 67%); }
+@media(prefers-reduced-motion:no-preference) {
+  .dust { animation:drift 7s ease-in-out infinite alternate; }
+  .dust:nth-of-type(3) { animation-delay:-6s; animation-duration:10s; }
+  .stage i { animation:twinkle 4s infinite alternate; }
+}
+@keyframes drift { to { transform:translateY(-17px); opacity:.53; } }
+@keyframes twinkle { to { opacity:.4; scale:.64; } }

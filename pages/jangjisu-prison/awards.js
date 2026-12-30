@@ -1,3 +1,4 @@
+import AwardsStage, { Heading, Tower } from '../../components/prison/AwardsStage';
 import Head from 'next/head';
 import { useEffect, useRef, useState } from 'react';
 import { getReplayMonthWindow } from '../../lib/replayMonthWindow';
@@ -76,7 +77,7 @@ function Ceremony({ data, month, prior }) {
   const day = month.kind === 'current' ? kst.getUTCDate() : last;
   const scenes = [
     ['수용소 월말 어워즈', <>
-      <img className={s.logo} src="/prison-logo.webp" alt="장지수용소" />
+      <strong className={s.brand}>장지수용소</strong>
       <p>{month.monthLabel} 1일 — {day}일 · {month.kind === 'current' ? '중간 집계' : '지난달 기록'}</p>
       <p>스크롤 또는 ↑ ↓ 방향키로 넘겨보세요</p>
     </>],
@@ -120,7 +121,7 @@ function Ceremony({ data, month, prior }) {
       {scenes.map(([title, body, color], i) => <section key={i} data-index={i} data-reveal={reveal && i === scenes.length-2} data-mvp={title === mvp.title} data-active={index === i}
         style={{ '--accent': color || '#ffda95' }}>
         <div><small>{month.monthLabel}</small>
-        <h1>{title}</h1>{body}</div>
+        {i === 0 && <Tower/>}<Heading title={title}/>{body}</div>
       </section>)}
     </div>
     <footer>{index + 1}　/　{scenes.length}　·　{month.kind === 'current' ? '중간 집계' : '지난달'} {!complete && ' · 일부 미집계'}</footer>
@@ -142,6 +143,7 @@ export default function AwardsPage() {
   }, []);
   const data = records?.[choice];
   return <main className={s.stage}>
+    <AwardsStage/>
     <Head><title>수용소 월말 어워즈</title></Head>
     <nav><a href="/jangjisu-prison/broadcast-data">← 방송 데이터</a>
       {months.map((m,i) => <button key={m.monthKey} aria-pressed={choice === i}
