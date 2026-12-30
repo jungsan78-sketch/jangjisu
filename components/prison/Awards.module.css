@@ -1,17 +1,9 @@
 @font-face {
   font-family: "Awards Title";
-  src: url("/AwardsTitleBold.woff2") format("woff2");
+  src: url("/AwardsTitleBold.woff2?v=2") format("woff2");
   font-weight: 700;
   font-display: swap;
 }
-.deck section[data-index="0"] h1,
-.deck section[data-index="1"] h1 {
-  font-family: "Awards Title", Pretendard, sans-serif;
-  font-weight: 700;
-  letter-spacing: -.045em;
-  text-wrap: balance;
-}
-
 .stage {
   position:fixed; inset:0; z-index:100; background:#110904; color:#fff9ec;
   text-align:center; word-break:keep-all; display:grid; place-items:center;
@@ -32,7 +24,15 @@
 .deck section>div { width:min(100%,1180px); margin:auto; flex:none; }
 .deck section[data-active=true]>div,.deck section[data-active=true] .person { animation:rise .68s ease-out backwards; }
 .deck small { color:#ffda91; font-size:clamp(11px,1vw,16px); letter-spacing:.21em; font-weight:700; }
-.deck h1 { font-family:"Iowan Old Style","Noto Serif KR","Batang","AppleMyungjo",serif; font-weight:900; font-size:clamp(28px,min(5.4vw,8dvh),88px); letter-spacing:-.055em; line-height:1.15; margin:1.6dvh auto 3dvh; }
+.deck h1 {
+  font-family: "Awards Title", Pretendard, sans-serif;
+  font-weight: 700;
+  font-size: clamp(28px,min(5.4vw,8dvh),88px);
+  letter-spacing: -.045em;
+  line-height: 1.15;
+  margin: 1.6dvh auto 3dvh;
+  text-wrap: balance;
+}
 .deck p { color:#edddc8; margin:14px auto; }
 .people,.crew { display:flex; flex-wrap:wrap; justify-content:center; gap:2vw; margin:24px auto; }
 .person { display:flex; flex-direction:column; align-items:center; gap:9px; min-width:25%; }
