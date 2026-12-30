@@ -10,10 +10,18 @@ function Portrait({ member, children, delay = 0 }) {
   </div>;
 }
 
+function groupLayout(count) {
+  return {
+    className: s.people,
+    'data-size': count > 5 ? 'large' : count > 3 ? 'medium' : 'small',
+    style: { '--columns': count > 5 ? Math.ceil(count / 2) : count },
+  };
+}
+
 function Podium({ show }) {
   const { winners, key } = show;
   if (!winners.length) return <p>{key === 'gain' ? '비교 가능한 상승 기록이 없습니다.' : '시상 가능한 기록을 기다리고 있어요.'}</p>;
-  return <div className={s.people}>{winners.map(m =>
+  return <div {...groupLayout(winners.length)}>{winners.map(m =>
     <Portrait key={m.id} member={m} delay={(winners.at(-1).place - m.place) * 420}>
       <small>{m.place}위</small><b>{key === 'gain' && '+'}{valueText(key, m[key])}</b>
       {key === 'penaltyScore' && m.penaltyBreakdown.map(p =>
@@ -42,7 +50,7 @@ function Ceremony({ data, month, prior }) {
   const [index, setIndex] = useState(0);
   const [reveal, setReveal] = useState(false);
   const root = useRef(null);
-  const { ready, complete, leader, shows, mvp, candidates, lowest } = awards(data.entries, prior);
+  const { ready, complete, shows, mvp, candidates, lowest } = awards(data.entries, prior);
   const totals = [['broadcastMinutes','총 방송시간'],['donations','별풍선'],['cumulativeViewers','누적 시청자'],['days','방송일수 합계']];
   const last = new Date(Date.UTC(month.year, month.month, 0)).getUTCDate();
   const kst = new Date(Number(data.cachedAt) + 32400000);
@@ -57,12 +65,9 @@ function Ceremony({ data, month, prior }) {
       <div key={key}>{label}{!complete || ready.some(m => m[key] == null) ? <b>집계 중</b> :
         <Total active={index === 1} metric={key} amount={ready.reduce((sum,m) => sum + m[key], 0)} />}</div>)}</div>],
     ...shows.map(show => [show.title, <Podium show={show} />, show.color]),
-    ['수장 특별상', leader ? <Portrait member={leader}>{totals.slice(0,3).map(([key,label]) =>
-      <span key={key}>{label} · {valueText(key, leader[key])}</span>)}
-      <span>최고 시청자 · {valueText('peakViewers', leader.peakViewers)}</span></Portrait> : <p>집계 중</p>],
     [mvp.title, <Podium show={mvp} />],
-    [reveal ? (month.kind === 'current' ? '현재 벌칙위기' : '벌칙 대상자') : '마지막까지 남은 사람은?', <>
-      <div className={s.people}>{(reveal ? lowest : candidates).map(m =>
+    [reveal ? (month.kind === 'current' ? '현재 벌칙위기' : '벌칙 대상자') : '과연 현재 벌칙위기 멤버는..?', <>
+      <div {...groupLayout(reveal ? lowest.length : candidates.length)}>{(reveal ? lowest : candidates).map(m =>
         <Portrait key={m.id} member={m}>{reveal && <b>{valueText('penaltyScore', m.penaltyScore)}</b>}</Portrait>)}</div>
       {candidates.length ? <button onClick={() => setReveal(!reveal)}>{reveal ? '다시 가리기' : '결과 공개'}</button> :
         <p>{complete ? '단독으로 구분할 벌칙 대상이 없습니다.' : '집계 중입니다.'}</p>}
@@ -78,7 +83,7 @@ function Ceremony({ data, month, prior }) {
     const el = root.current;
     const observer = new IntersectionObserver(items => {
       for (const item of items) if (item.isIntersecting) setIndex(Number(item.target.dataset.index));
-    }, { root: el, rootMargin: '-' + el.clientHeight * .45 + 'px 0px' });
+    }, { root: el, threshold: 0.55 });
     Array.from(el.children).forEach(child => observer.observe(child));
     return () => observer.disconnect();
   }, []);
@@ -89,9 +94,9 @@ function Ceremony({ data, month, prior }) {
         go(index + (e.key === 'ArrowDown' ? 1 : -1));
       }
     }}>
-      {scenes.map(([title, body, color], i) => <section key={i} data-index={i} data-active={index === i}
+      {scenes.map(([title, body, color], i) => <section key={i} data-index={i} data-mvp={title === mvp.title} data-active={index === i}
         style={{ '--accent': color || '#ffda95' }}>
-        <div><small>MONTHLY SOU AWARDS　 /　 {month.monthKey}</small>
+        <div><small>{month.monthLabel}</small>
         <h1>{title}</h1>{body}</div>
       </section>)}
     </div>

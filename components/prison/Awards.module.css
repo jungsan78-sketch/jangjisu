@@ -10,21 +10,21 @@
 .stage nav button { padding:8px 14px; }
 .stage button[aria-pressed=false] { background:#ffffff0d; color:#bcc6d9; }
 .stage button:hover { filter:brightness(1.1); }
-.deck { width:100%; height:100dvh; overflow:auto; scroll-snap-type:y mandatory; scroll-behavior:smooth; scrollbar-width:none; }
+.deck { width:100%; height:calc(100dvh - 120px); margin-top:16px; overflow:auto; scroll-snap-type:y mandatory; scroll-behavior:smooth; scrollbar-width:none; }
 .deck section {
-  scroll-snap-align:start; scroll-snap-stop:always; min-height:100%; padding:84px 4vw 66px;
-  display:grid; place-items:center;
+  scroll-snap-align:start; scroll-snap-stop:always; height:100%; overflow-y:auto; padding:12px 4vw;
+  display:flex; flex-direction:column;
   background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 62%),linear-gradient(165deg,#111b2e,#050812);
 }
-.deck section>div { width:min(100%,1050px); min-width:0; }
+.deck section>div { width:min(100%,1180px); margin:auto; flex:none; }
 .deck section[data-active=true]>div,.deck section[data-active=true] .person { animation:rise .68s ease-out backwards; }
 .deck small { color:var(--accent); font-size:clamp(11px,1vw,16px); letter-spacing:.21em; font-weight:700; }
-.deck h1 { font-weight:900; font-size:clamp(30px,5.4vw,88px); letter-spacing:-.055em; line-height:1.15; margin:20px auto 5vh; }
+.deck h1 { font-weight:900; font-size:clamp(28px,min(5.4vw,8dvh),88px); letter-spacing:-.055em; line-height:1.15; margin:1.6dvh auto 3dvh; }
 .deck p { color:#c4cede; margin:14px auto; }
 .logo { width:min(45vw,30vh); margin:auto; filter:drop-shadow(0 0 40px #53d9ff30); }
 .people,.crew { display:flex; flex-wrap:wrap; justify-content:center; gap:2vw; margin:24px auto; }
 .person { display:flex; flex-direction:column; align-items:center; gap:9px; min-width:25%; }
-.person img,.crew img { width:clamp(68px,14vw,21vh); aspect-ratio:1; border-radius:50%; object-fit:cover; box-shadow:0 0 0 3px #ffffff14,0 18px 50px #0006; margin-bottom:14px; }
+.person img,.crew img { width:clamp(62px,14vw,18dvh); aspect-ratio:1; border-radius:50%; object-fit:cover; box-shadow:0 0 0 3px #ffffff14,0 18px 50px #0006; margin-bottom:14px; }
 .people .person:first-child img { box-shadow:0 0 0 3px var(--accent),0 8px 60px color-mix(in srgb,var(--accent) 24%,transparent); }
 .person strong { font-size:clamp(19px,2.4vw,40px); }
 .person span { color:#cad1de; font-size:clamp(12px,1.4vw,20px); }
@@ -35,10 +35,28 @@
 .crew { max-width:700px; }
 .crew img { width:clamp(52px,7vw,90px); }
 @keyframes rise { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:none; } }
+.people { gap:clamp(10px,1.5vw,26px); margin:1.5dvh auto; }
+.people .person { min-width:0; flex:0 0 calc((100% + clamp(10px,1.5vw,26px)) / var(--columns) - clamp(10px,1.5vw,26px)); gap:clamp(4px,1dvh,9px); }
+.people .person img { max-width:76%; margin-bottom:1dvh; }
+.people[data-size=medium] strong { font-size:clamp(22px,2vw,34px); }
+.people[data-size=medium] b { font-size:clamp(17px,1.65vw,29px); }
+.people[data-size=large] .person { gap:3px; }
+.people[data-size=large] img { width:min(10vw,11dvh); margin-bottom:4px; }
+.people[data-size=large] strong { font-size:clamp(16px,2.6dvh,26px); }
+.people[data-size=large] b { font-size:clamp(14px,2.3dvh,22px); }
+.deck [data-mvp=true] .person { gap:4px; }
+.deck [data-mvp=true] img { width:min(14vw,15dvh); }
 @media(max-width:700px) {
-  .people { gap:18px; flex-direction:column; }
+  .people { gap:14px; flex-direction:column; }
+  .people .person { flex:auto; }
+  .people[data-size=large] { display:grid; grid-template-columns:repeat(2,1fr); }
+  .people[data-size=large] .person { display:flex; }
+  .people[data-size=large] img { width:48px; }
+  .deck [data-mvp=true] .person span { grid-column:span 1; font-size:11px; }
+  .deck [data-mvp=true] .person span:nth-of-type(odd) { grid-column:2; }
+  .deck [data-mvp=true] .person span:nth-of-type(even) { grid-column:3; }
   .people .person { display:grid; grid-template-columns:64px 1fr 1fr; gap:4px; align-items:center; }
-  .people img { width:58px; margin:0; grid-row:1/3; }
+  .people .person img { max-width:100%; width:58px; margin:0; grid-row:1/3; }
   .people b { grid-column:2/4; }
   .people span { grid-column:2/4; }
   .stage nav { font-size:12px; }
