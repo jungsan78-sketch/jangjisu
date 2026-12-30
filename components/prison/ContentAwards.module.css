@@ -7,9 +7,18 @@
 .list div img { width:25px; height:25px; border-radius:50%; }
 .list strong { margin:0 12px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; line-height:1.4; height:2.8em; overflow:hidden; overflow-wrap:anywhere; }
 .list a b { margin:8px 12px 0; font-size:clamp(18px,2vw,28px); }
+@media(min-width:951px) {
+  .list { margin-top:1vh; gap:10px; }
+  .list a { padding-bottom:7px; }
+  .list .thumb { height:clamp(76px,13dvh,152px); }
+  .list div { margin:5px 9px; }
+  .list div img { width:21px; height:21px; }
+  .list strong { margin:0 9px; font-size:14px; }
+  .list a b { margin:3px 9px 0; font-size:clamp(17px,2.5dvh,24px); }
+}
 @media(max-width:950px) {
   .list { flex-direction:column; gap:7px; }
-  .list a { width:100%; display:grid; align-items:center; grid-template-columns:31% 1fr; padding:0; }
+  .list a { width:100%; display:grid; align-items:center; grid-template-columns:31% minmax(0,1fr); padding:0; }
   .thumb { grid-row:1/4; height:100%; }
   .list span { top:3px; left:3px; font-size:11px; }
   .list div,.list strong,.list a b { margin:3px 8px; font-size:13px; }

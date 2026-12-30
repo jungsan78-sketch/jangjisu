@@ -8,7 +8,7 @@ export default function ContentAwards({ data, exclude, active, Counter }) {
     <p>생방송 최고 동시 시청자 기준{data.partial && ' · 일부 기록 확인 중'}</p>
     <div className={styles.list} data-playing={active}>
       {list.map(v => {
-        const delay = (5 - v.rank) * 380 + 350;
+        const delay = (list.at(-1).rank - v.rank) * 220 + 250;
         return <a href={v.url} key={v.stream} rel="noreferrer" target="_blank"
           style={{animationDelay: delay + 'ms'}} title={v.title}>
           <img className={styles.thumb} src={v.thumb} alt="" referrerPolicy="no-referrer" />

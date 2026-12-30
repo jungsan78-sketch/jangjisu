@@ -2,7 +2,7 @@ import { readBroadcastDataCache, writeBroadcastDataCache } from '../../lib/priso
 import { resolveReplayMonth, getReplayMonthStorageTtl } from '../../lib/replayMonthWindow';
 import { mapWithConcurrency } from '../../lib/prisonBroadcastDataSources';
 import { isActivePrisonMember } from '../../lib/activePrisonMembers';
-import { candidatesFor, confirmedStream, contentRanks, WARDEN } from '../../lib/contentAwards';
+import { candidatesFor, confirmedStream, contentRanks, CONTENT_LIMIT, WARDEN } from '../../lib/contentAwards';
 
 const pending = new Map();
 async function get(url, headers = {}) {
@@ -43,7 +43,7 @@ async function collect(month, previous) {
   // Day peaks prioritize lookups only. Never display them as a VOD peak.
   while (queue.length) {
     const hits = results();
-    const floors = [false,true].map(exclude => contentRanks(hits,exclude).find(v => v.rank === 5)?.peak || 0);
+    const floors = [false,true].map(exclude => contentRanks(hits,exclude).find(v => v.rank === CONTENT_LIMIT)?.peak || 0);
     const batch = [];
     while (queue.length && batch.length < 4) {
       const c = queue.shift();
@@ -51,7 +51,11 @@ async function collect(month, previous) {
       batch.push(c);
     }
     if (!batch.length) break;
-    if (budget < batch.length) { partial = true; break; }
+    if (budget < batch.length) {
+      partial = true;
+      if (!budget) break;
+      batch.length = budget;
+    }
     budget -= batch.length;
     const checked = await mapWithConcurrency(batch, 4, async c => {
       const r = await get('https://poonggo.com/station/' + encodeURIComponent(c.memberId) + '/history/' + c.stream);
@@ -65,7 +69,7 @@ async function collect(month, previous) {
   const hits = results();
   const all = contentRanks(hits);
   const membersOnly = contentRanks(hits,true);
-  return { known, partial, all, membersOnly };
+  return { limit: CONTENT_LIMIT, known, partial, all, membersOnly };
 }
 
 async function read(month) {
@@ -73,14 +77,14 @@ async function read(month) {
   const cache = await readBroadcastDataCache(key);
   const old = cache.record?.payload;
   const age = Date.now() - Number(cache.record?.cachedAt || 0);
-  if (old && age < (old.partial ? 900000 : 3600000)) return old;
+  if (old?.limit === CONTENT_LIMIT && age < (old.partial ? 900000 : 3600000)) return old;
   if (!cache.kv && cache.storage === 'unknown') return old;
   try {
     const payload = await collect(month, old);
     if (old && payload.partial) {
       for (const field of ['all','membersOnly']) {
         const merged = [...old[field], ...payload[field]];
-        payload[field] = contentRanks([...new Map(merged.map(v => [v.stream,v])).values()]);
+        payload[field] = contentRanks([...new Map(merged.map(v => [v.stream,v])).values()],field === 'membersOnly');
       }
     }
     await writeBroadcastDataCache(cache,key,{payload,cachedAt:Date.now()},getReplayMonthStorageTtl(month));
