@@ -6,6 +6,7 @@ import { awards, valueText } from '../../lib/monthlyAwards';
 import s from '../../components/prison/Awards.module.css';
 
 import ContentAwards from '../../components/prison/ContentAwards';
+import AwardsPlayer from '../../components/prison/AwardsPlayer';
 
 function Portrait({ member, children, delay = 0 }) {
   return <div className={s.person} data-place={member.place} style={{ animationDelay: delay + 'ms' }}>
@@ -144,6 +145,7 @@ export default function AwardsPage() {
   const data = records?.[choice];
   return <main className={s.stage}>
     <AwardsStage/>
+    <AwardsPlayer/>
     <Head><title>수용소 월말 어워즈</title></Head>
     <nav><a href="/jangjisu-prison/broadcast-data">← 방송 데이터</a>
       {months.map((m,i) => <button key={m.monthKey} aria-pressed={choice === i}

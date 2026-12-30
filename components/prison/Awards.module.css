@@ -9,7 +9,11 @@
   text-align:center; word-break:keep-all; display:grid; place-items:center;
 }
 .stage nav,.stage footer { position:absolute; z-index:2; display:flex; align-items:center; gap:8px; font-size:14px; }
-.stage nav { top:18px; width:min(94%,1120px); }
+.stage nav { top:18px; left:350px; right:3%; }
+@media(max-width:700px) {
+  .stage nav { top:68px; left:3%; }
+  .stage .deck { height:calc(100dvh - 164px); margin-top:60px; }
+}
 .stage nav a { margin-right:auto; color:#edddc8; }
 .stage footer { bottom:18px; color:#edddc8; font-variant-numeric:tabular-nums; }
 .stage button { border:0; border-radius:30px; padding:11px 21px; background:#ffdda1; color:#291f11; font-weight:800; cursor:pointer; }
