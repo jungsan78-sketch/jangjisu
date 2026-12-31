@@ -51,6 +51,14 @@ function Total({ metric, amount, active, delay = 0 }) {
   return <b>{metric === 'gain' && '+'}{valueText(metric, n)}</b>;
 }
 
+function daysSinceFounding(month) {
+  const dayMs = 86400000;
+  const todayKst = Math.floor((Date.now() + 9 * 3600000) / dayMs);
+  const monthEnd = Date.UTC(month.year, month.month, 0) / dayMs;
+  const foundingDay = Date.UTC(2026, 3, 20) / dayMs;
+  return Math.max(0, Math.min(todayKst, monthEnd) - foundingDay + 1);
+}
+
 function Ceremony({ data, month, prior }) {
   const [index, setIndex] = useState(0);
   const [reveal, setReveal] = useState(false);
@@ -72,10 +80,11 @@ function Ceremony({ data, month, prior }) {
   }, [count]);
   const root = useRef(null);
   const { ready, complete, shows, mvp, candidates, lowest } = awards(data.entries, prior);
-  const totals = [['broadcastMinutes','총 방송시간'],['donations','별풍선'],['cumulativeViewers','누적 시청자'],['days','방송일수 합계']];
+  const totals = [['broadcastMinutes','총 방송시간'],['donations','별풍선'],['cumulativeViewers','누적 시청자']];
   const last = new Date(Date.UTC(month.year, month.month, 0)).getUTCDate();
   const kst = new Date(Number(data.cachedAt) + 32400000);
   const day = month.kind === 'current' ? kst.getUTCDate() : last;
+  const anniversary = daysSinceFounding(month);
   const scenes = [
     ['수용소 월말 어워즈', <>
       <strong className={s.brand}>장지수용소</strong>
@@ -84,7 +93,11 @@ function Ceremony({ data, month, prior }) {
     </>],
     ['숫자로 보는 장지수용소의 이번 달', <div className={s.stats}>{totals.map(([key,label]) =>
       <div key={key}>{label}{!complete || ready.some(m => m[key] == null) ? <b>집계 중</b> :
-        <Total active={index === 1} metric={key} amount={ready.reduce((sum,m) => sum + m[key], 0)} />}</div>)}</div>],
+        <Total active={index === 1} metric={key} amount={ready.reduce((sum,m) => sum + m[key], 0)} />}</div>)}
+      <div style={{display:'grid',placeItems:'center'}}>
+        <b style={{margin:0}} aria-label={`장지수용소 창립 ${anniversary}일째`}>{anniversary}일째</b>
+      </div>
+    </div>],
     ...shows.map((show,i) => [show.title, <Podium show={show} active={index === i+2} />, show.color]),
     ...['최고의 콘텐츠 상','최고의 콘텐츠 상 (수장 제외)'].map((title,i) =>
       [title, <ContentAwards data={content} exclude={i === 1} active={index === shows.length+2+i} Counter={Total} />, '#89e2df']),
