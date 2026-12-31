@@ -19,23 +19,9 @@ export function Heading({title}) {
 }
 
 export function Tower() {
-  return <svg className={s.tower} viewBox="0 0 380 205" aria-hidden="true">
-    <defs>
-      <linearGradient id="brass"><stop stopColor="#935117"/><stop offset=".45" stopColor="#fff4bb"/><stop offset=".68" stopColor="#e7a349"/><stop offset="1" stopColor="#85501b"/></linearGradient>
-      <radialGradient id="lamp"><stop stopColor="#fff"/><stop offset=".45" stopColor="#fff3b5"/><stop offset="1" stopColor="#ef8f20"/></radialGradient>
-    </defs>
-    <g stroke="url(#brass)" fill="#251509" strokeLinejoin="round" strokeWidth="3">
-      <path d="M190 8L110 45L190 30L270 45Z"/>
-      <path d="M128 47L190 34L252 47V96H128Z" fill="url(#lamp)"/>
-      <path d="M190 34V79M149 43V87M169 39V82M211 39V82M231 43V87" stroke="#542907" strokeWidth="5"/>
-      <path d="M106 92L190 69L274 92V111L190 90L106 111Z" fill="none"/>
-      <path d="M106 111L190 90L274 111V119L190 100L106 119Z"/>
-      <path d="M147 114L123 195M233 114L257 195M190 101V195M147 114L190 185L233 114M131 175L190 111L249 175" strokeWidth="6" fill="none"/>
-    </g>
-    {[false,true].map(right=><g key={String(right)} transform={right?'translate(380 0) scale(-1 1)':undefined}>
-      {Array.from({length:10},(_,i)=><path key={i} transform={`rotate(${-i*7} 153 68) translate(34 68)`} fill="url(#brass)" d="M0 0Q-18 -5 -15 -24Q-1 -18 0 0 M0 0Q4 -18 21 -21Q17 -5 0 0"/>)}
-    </g>)}
-  </svg>;
+  return <div className={s.tower} aria-hidden="true">
+    <img src="/awards-gold.webp" width="1774" height="887" alt="" />
+  </div>;
 }
 
 export default function AwardsStage() {

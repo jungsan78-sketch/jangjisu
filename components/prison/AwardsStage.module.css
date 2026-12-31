@@ -18,7 +18,23 @@
 .heading { display:flex; justify-content:center; align-items:center; gap:.28em; color:#f7cd83; }
 .heading span { background:linear-gradient(#fffbe4 15%,#ffe3a9 55%,#edb864 88%); background-clip:text; color:transparent; filter:drop-shadow(0 3px 2px #100500); }
 .laurel { width:.48em; height:1em; flex:none; }
-.tower { width:min(360px,55vw,32dvh); margin:1.6dvh auto 0; overflow:visible; filter:drop-shadow(0 0 9px #ffb73780); background:radial-gradient(ellipse,#ffae4570,transparent 67%); }
+.tower {
+  position:relative; width:min(460px,82vw,43dvh); margin:1.6dvh auto 0;
+  filter:drop-shadow(0 0 10px #ffb73740);
+}
+.tower img { display:block; width:100%; height:auto; }
+@media (prefers-reduced-motion:no-preference) {
+  .tower::after {
+    content:""; position:absolute; inset:0; pointer-events:none;
+    mask:url('/awards-gold.webp') center/contain no-repeat;
+    background:linear-gradient(110deg,transparent 43%,#ffe8ad33 48%,#fff6d780 50%,transparent 57%) 100% 0 / 300% 100% no-repeat;
+    animation:goldSweep 7s ease-in-out infinite;
+  }
+}
+@keyframes goldSweep {
+  0%,68% { background-position:100% 0; }
+  100% { background-position:0 0; }
+}
 @media(prefers-reduced-motion:no-preference) {
   .dust { animation:drift 7s ease-in-out infinite alternate; }
   .dust:nth-of-type(3) { animation-delay:-6s; animation-duration:10s; }
