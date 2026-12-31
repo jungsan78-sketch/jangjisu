@@ -1,10 +1,9 @@
 export const PRISON_DEPARTURE_NOTICE = {
-  nickname: '냥냥두둥',
-  image: 'https://stimg.sooplive.com/LOGO/do/doodong/doodong.jpg',
-  heading: '냥냥두둥 출소',
-  message: '그동안 고생 너무 많았고 쾌유를 빕니다!',
-  startsAt: '2026-10-13T06:50:00Z',
-  expiresAt: '2026-10-14T06:50:00Z',
+  nickname: '시몽',
+  image: 'https://stimg.sooplive.com/LOGO/xi/ximong/ximong.jpg',
+  message: '졸업을 축하합니다',
+  startsAt: '2027-01-01T06:24:00+09:00',
+  expiresAt: '2027-01-02T06:24:00+09:00',
 };
 
 export function isDepartureNoticeActive(notice, now = Date.now()) {

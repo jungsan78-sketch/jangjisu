@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 // A tab-local first paint only. Never postpone or replace the normal network refresh.
 export function useHomeSnapshot(name, value, minutes) {
-  const key = 'sou:home:v1:' + name;
+  const key = 'sou:home:v2:' + name;
   const [saved, setSaved] = useState(null);
   useEffect(() => {
     try {

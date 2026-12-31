@@ -176,7 +176,7 @@ test('failed Vivian refresh preserves the previous Vivian snapshot', async () =>
 
 test('only Vivian is restored in the standalone calendar and shared source uses the sheet API', () => {
   const hook = read('components/prison/schedule-calendar/useScheduleCalendarData.js');
-  assert.match(hook, /HIDDEN_CALENDAR_MEMBERS = new Set\(\['amanemay', 'ximong'\]\)/);
+  assert.match(hook, /HIDDEN_CALENDAR_MEMBERS = new Set\(\['amanemay'\]\)/);
   const config = read('data/prisonScheduleSources.js');
   assert.match(config, /key: 'vivian',[\s\S]*?endpoint: '\/api\/prison-schedule\?key=vivian&v=1'/);
 });

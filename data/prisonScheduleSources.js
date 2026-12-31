@@ -24,6 +24,5 @@ export const PRISON_SCHEDULE_SOURCES = [
     endpoint: '/api/prison-schedule?key=honoe1330&v=1',
     sourceUrl: 'https://docs.google.com/spreadsheets/d/1wIZ3u6S_4asH9ov7Akm7vdkleWZrKqiH/edit?gid=528907309#gid=528907309',
   },
-  { key: 'ximong', member: '시몽', endpoint: '/api/prison-manual-schedule?key=ximong&v=2', sourceUrl: '' },
   { key: 'hiruroong', member: '히루룽', endpoint: '/api/prison-schedule?key=hiruroong&v=1', sourceUrl: 'https://bobobo-1yh.pages.dev/p/hiruroong/schedule/?pc=1' },
 ];

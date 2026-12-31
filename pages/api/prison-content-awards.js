@@ -75,7 +75,14 @@ async function collect(month, previous) {
 async function read(month) {
   const key = 'prison:content-awards:v1:' + month.monthKey;
   const cache = await readBroadcastDataCache(key);
-  const old = cache.record?.payload;
+  const cached = cache.record?.payload;
+  const active = item => isActivePrisonMember(item?.memberId);
+  const old = cached && {
+    ...cached,
+    known: Object.fromEntries(Object.entries(cached.known || {}).filter(([, item]) => active(item))),
+    all: contentRanks((cached.all || []).filter(active)),
+    membersOnly: contentRanks((cached.membersOnly || []).filter(active), true),
+  };
   const age = Date.now() - Number(cache.record?.cachedAt || 0);
   if (old?.limit === CONTENT_LIMIT && age < (old.partial ? 900000 : 3600000)) return old;
   if (!cache.kv && cache.storage === 'unknown') return old;

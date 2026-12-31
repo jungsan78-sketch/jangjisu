@@ -20,14 +20,40 @@ const sources = load('lib/prisonBroadcastDataSources.js', ['BROADCAST_TIME_VERSI
 test('Chunbbang is registered exactly once with the verified station and direct image', () => {
   const own = all.filter(m => id(m) === 's970824');
   assert.equal(own.length, 1);
-  assert.equal(all.length, 13);
+  assert.equal(all.length, 12);
   assert.equal(own[0].nickname, '춘빵이');
   assert.equal(own[0].image, 'https://stimg.sooplive.com/LOGO/s9/s970824/s970824.jpg');
   assert.equal(own[0].station, 'https://www.sooplive.com/station/s970824');
   assert.equal(own[0].youtube, 'https://www.youtube.com/@chunbbang2');
   assert.equal(own[0].cafe, 'https://cafe.naver.com/chunbbang2');
-  assert(!all.some(m => ['린링', '냥냥두둥'].includes(m.nickname)));
+  assert(!all.some(m => ['린링', '냥냥두둥', '시몽'].includes(m.nickname)));
   assert(all.find(m => m.nickname === '비비안').youtube.endsWith('@8bibian8'));
+});
+
+test('graduation notice is visible for exactly one day and never restores roster membership', () => {
+  const { PRISON_DEPARTURE_NOTICE: notice, isDepartureNoticeActive } = load('data/prisonDepartureNotice.js', ['PRISON_DEPARTURE_NOTICE', 'isDepartureNoticeActive']);
+  const start = Date.parse(notice.startsAt);
+  assert.equal(isDepartureNoticeActive(notice, start - 1), false);
+  assert.equal(isDepartureNoticeActive(notice, start), true);
+  assert.equal(isDepartureNoticeActive(notice, start + 86400000 - 1), true);
+  assert.equal(isDepartureNoticeActive(notice, start + 86400000), false);
+  assert.equal(active.isActivePrisonMember(notice.nickname), false);
+});
+
+test('cached content ranks exclude departed members and close rank gaps', async () => {
+  const ranks = load('lib/contentAwards.js', ['contentRanks', 'CONTENT_LIMIT']);
+  const rows = [{ memberId: 'ximong', rank: 1, peak: 200 }, { memberId: 's970824', rank: 2, peak: 100 }];
+  const payload = { limit: ranks.CONTENT_LIMIT, all: rows, membersOnly: rows, known: { a: rows[0], b: rows[1] } };
+  const api = load('pages/api/prison-content-awards.js', ['read'], {
+    ...active, ...ranks, readBroadcastDataCache: async () => ({ record: { payload, cachedAt: Date.now() } }),
+  });
+  const result = await api.read({ monthKey: '2026-12' });
+  for (const list of [result.all, result.membersOnly]) {
+    assert.equal(list.length, 1);
+    assert.equal(list[0].memberId, 's970824');
+    assert.equal(list[0].rank, 1);
+  }
+  assert.deepEqual(Object.keys(result.known), ['b']);
 });
 test('active filters and the prison group recognize the new member by name and station ID', () => {
   assert(active.isActivePrisonMember('춘빵이'));
@@ -57,10 +83,10 @@ function liveHarness(fail = false) {
   });
   return { get, count };
 }
-test('a fresh twelve-member live cache refreshes once and then shares the thirteen-member snapshot', async () => {
+test('a live cache missing the new member refreshes once and then shares the current roster', async () => {
   const app = liveHarness();
   const payload = await app.get();
-  assert.equal(Object.keys(payload.statuses).length, 13);
+  assert.equal(Object.keys(payload.statuses).length, all.length);
   assert.equal(payload.statuses['춘빵이'].broadNo, '777');
   assert.equal(app.count.fetch, 1);
   await app.get();
@@ -112,8 +138,8 @@ test('November and December include the new member for the entire month and pres
     });
     assert.equal(api.isFresh({ cachedAt: Date.now(), payload: previous }, info), false);
     const payload = await api.collectPoonggoMonth(info, previous);
-    assert.equal(calls, 13);
-    assert.equal(payload.members.length, 13);
+    assert.equal(calls, all.length);
+    assert.equal(payload.members.length, all.length);
     const own = payload.members.find(m => m.id === 's970824');
     assert.equal(own.days[0].day, 1);
     if (month === 11) assert.equal(own.days.length, 30);
