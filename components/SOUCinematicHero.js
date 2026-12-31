@@ -24,11 +24,6 @@ export default function SOUCinematicHero() {
         main.prepend(portalHost);
       }
 
-      const originalHero = Array.from(main.children).find(
-        (element) => element.tagName === 'SECTION' && element.querySelector('video')
-      );
-      if (originalHero) originalHero.style.display = 'none';
-
       setHost(portalHost);
     };
 
