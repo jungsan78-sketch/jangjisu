@@ -1,6 +1,6 @@
 @font-face {
   font-family: "Awards Title";
-  src: url("/AwardsTitleBold.woff2?v=2") format("woff2");
+  src: url("/AwardsTitleBold.woff2?v=3") format("woff2");
   font-weight: 700;
   font-display: swap;
 }
@@ -28,6 +28,7 @@
 .deck section>div { width:min(100%,1180px); margin:auto; flex:none; }
 .deck section[data-active=true]>div,.deck section[data-active=true] .person { animation:rise .68s ease-out backwards; }
 .deck small { color:#ffda91; font-size:clamp(11px,1vw,16px); letter-spacing:.21em; font-weight:700; }
+.stage[data-font="fallback"] .deck h1 { font-family:system-ui,sans-serif; }
 .deck h1 {
   font-family: "Awards Title", Pretendard, sans-serif;
   font-weight: 700;

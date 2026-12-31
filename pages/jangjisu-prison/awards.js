@@ -144,6 +144,22 @@ export default function AwardsPage() {
   const [months, setMonths] = useState([]);
   const [choice, select] = useState(0);
   const [records, save] = useState(null);
+  const [font, setFont] = useState(null);
+  useEffect(() => {
+    let done = false;
+    function finish(status) {
+      if (done) return;
+      done = true;
+      clearTimeout(timeout);
+      setFont(status);
+    }
+    const timeout = setTimeout(() => finish('fallback'), 1800);
+    if (document.fonts?.load) {
+      document.fonts.load('700 1em "Awards Title"', '장지수용소 월말결산')
+        .then(faces => finish(faces.length ? 'ready' : 'fallback'), () => finish('fallback'));
+    } else finish('fallback');
+    return () => { done = true; clearTimeout(timeout); };
+  }, []);
   useEffect(() => {
     const windowMonths = getReplayMonthWindow();
     setMonths(windowMonths);
@@ -153,16 +169,19 @@ export default function AwardsPage() {
       .then(results => { if (!controller.signal.aborted) save(results); });
     return () => controller.abort();
   }, []);
-  const data = records?.[choice];
-  return <main className={s.stage}>
+  const data = font && records?.[choice];
+  return <main className={s.stage} data-font={font}>
     <AwardsStage/>
     <AwardsPlayer/>
-    <Head><title>장지수용소 월말결산</title></Head>
+    <Head>
+      <title>장지수용소 월말결산</title>
+      <link rel="preload" href="/AwardsTitleBold.woff2?v=3" as="font" type="font/woff2" crossOrigin="anonymous" />
+    </Head>
     <nav><a href="/jangjisu-prison/broadcast-data">← 방송 데이터</a>
       {months.map((m,i) => <button key={m.monthKey} aria-pressed={choice === i}
         onClick={() => select(i)}>{i ? '지난달' : '이번 달'}</button>)}</nav>
     {data?.entries?.length ? <Ceremony key={choice} data={data} month={months[choice]}
       prior={records[choice + 1]?.entries || []} /> :
-      <p>{!records ? '기록을 불러오는 중입니다.' : '아직 집계된 기록이 없습니다. 잠시 후 다시 확인해 주세요.'}</p>}
+      <p>{!records || !font ? '기록을 불러오는 중입니다.' : '아직 집계된 기록이 없습니다. 잠시 후 다시 확인해 주세요.'}</p>}
   </main>;
 }
