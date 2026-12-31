@@ -94,9 +94,7 @@ function Ceremony({ data, month, prior }) {
     ['숫자로 보는 장지수용소의 이번 달', <div className={s.stats}>{totals.map(([key,label]) =>
       <div key={key}>{label}{!complete || ready.some(m => m[key] == null) ? <b>집계 중</b> :
         <Total active={index === 1} metric={key} amount={ready.reduce((sum,m) => sum + m[key], 0)} />}</div>)}
-      <div style={{display:'grid',placeItems:'center'}}>
-        <b style={{margin:0}} aria-label={`장지수용소 창립 ${anniversary}일째`}>{anniversary}일째</b>
-      </div>
+      <div>장지수용소 창립<b>{anniversary}일째</b></div>
     </div>],
     ...shows.map((show,i) => [show.title, <Podium show={show} active={index === i+2} />, show.color]),
     ...['최고의 콘텐츠 상','최고의 콘텐츠 상 (수장 제외)'].map((title,i) =>
