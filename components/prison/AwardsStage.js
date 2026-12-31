@@ -14,7 +14,7 @@ function Laurel({right}) {
 }
 
 export function Heading({title}) {
-  const wreath = title.length <= 12 && title !== '수용소 월말 어워즈';
+  const wreath = title.length <= 12 && title !== '장지수용소 월말결산';
   return <h1 className={s.heading}>{wreath && <Laurel/>}<span>{title}</span>{wreath && <Laurel right/>}</h1>;
 }
 

@@ -65,7 +65,7 @@ export default function AwardsPlayer() {
     </button>
     <div className={s.info}>
       <strong><i data-active={playing && !silent} aria-hidden="true"><b/><b/><b/><b/></i>
-        {failed ? '음원 로드 실패 · 다시 시도' : '장지수용소 어워즈 BGM - SANE'}</strong>
+        {failed ? '음원 로드 실패 · 다시 시도' : '장지수용소 월말결산 BGM - SANE'}</strong>
       <div className={s.row}>
         <button aria-label={silent ? '음소거 해제' : '음소거'} onClick={() => adjust(volume || DEFAULT_VOLUME, !silent)}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9h4l6-5v16l-6-5H2z"/>

@@ -86,7 +86,7 @@ function Ceremony({ data, month, prior }) {
   const day = month.kind === 'current' ? kst.getUTCDate() : last;
   const anniversary = daysSinceFounding(month);
   const scenes = [
-    ['수용소 월말 어워즈', <>
+    ['장지수용소 월말결산', <>
       <strong className={s.brand}>장지수용소</strong>
       <p>{month.monthLabel} 1일 — {day}일 · {month.kind === 'current' ? '중간 집계' : '지난달 기록'}</p>
       <p>스크롤 또는 ↑ ↓ 방향키로 넘겨보세요</p>
@@ -157,7 +157,7 @@ export default function AwardsPage() {
   return <main className={s.stage}>
     <AwardsStage/>
     <AwardsPlayer/>
-    <Head><title>수용소 월말 어워즈</title></Head>
+    <Head><title>장지수용소 월말결산</title></Head>
     <nav><a href="/jangjisu-prison/broadcast-data">← 방송 데이터</a>
       {months.map((m,i) => <button key={m.monthKey} aria-pressed={choice === i}
         onClick={() => select(i)}>{i ? '지난달' : '이번 달'}</button>)}</nav>

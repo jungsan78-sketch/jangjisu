@@ -53,7 +53,7 @@ export function PrisonSharedSidebar() {
         </div>
         <SidebarNavItem href="/jangjisu-prison/schedule-calendar" label="일정 캘린더" tone="red" />
         <SidebarNavItem href="/jangjisu-prison/broadcast-data" label="방송 데이터 분석" tone="red" />
-        <SidebarNavItem href="/jangjisu-prison/awards" label="수용소 월말 어워즈" tone="gold" />
+        <SidebarNavItem href="/jangjisu-prison/awards" label="수용소 월말결산" tone="gold" />
         <SidebarNavItem href={FAN_CAFE_URL} label="팬카페" tone="green" external />
         <div className="grid grid-cols-2 gap-2.5">
           <SidebarNavItem href="/jangjisu-prison/multiview" label="멀티뷰" tone="indigo" compact />
@@ -81,7 +81,7 @@ export function PrisonSharedMobileNav() {
         { href: '/', label: 'SOU 아카이브', tone: 'gold', emphasis: true },
         { href: '/jangjisu-prison/schedule-calendar', label: '일정 캘린더', tone: 'red', span: 2 },
         { href: '/jangjisu-prison/broadcast-data', label: '방송 데이터 분석', tone: 'red', span: 2 },
-        { href: '/jangjisu-prison/awards', label: '수용소 월말 어워즈', tone: 'gold', span: 2 },
+        { href: '/jangjisu-prison/awards', label: '수용소 월말결산', tone: 'gold', span: 2 },
         { href: FAN_CAFE_URL, label: '팬카페', tone: 'green', external: true, span: 2 },
         { href: '/jangjisu-prison/multiview', label: '멀티뷰', tone: 'indigo', emphasis: true },
         { href: '/jangjisu-prison/crews', label: '숲 크루 목록', tone: 'indigo', emphasis: true },
